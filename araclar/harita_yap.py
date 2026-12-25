@@ -59,5 +59,7 @@ for i, q, t in bina:
 N = d['nokta']; nk = lambda f: [[r2(a) for a in P(n['p'])] for n in N if f(n['t']) and SINIR.contains(Point(P(n['p'])))]
 duk = [{'p':[r2(a) for a in P(n['p'])], 'ad':n['t']['name'], 'tur':n['t'].get('shop') or n['t'].get('amenity') or n['t'].get('office') or n['t'].get('healthcare'), 'mutfak':n['t'].get('cuisine'), 'kat':n['t'].get('level')} for n in N if n['t'].get('name') and (n['t'].get('shop') or n['t'].get('amenity') or n['t'].get('office') or n['t'].get('healthcare')) and SINIR.contains(Point(P(n['p'])))]
 o = {'kaynak':'© OpenStreetMap katkıcıları (ODbL)', 'baslangic':[LO, LA], 'yol':E(Y), 'kaldirim':E(kal), 'cim':E(C), 'park':E(U(park).difference(Y)), 'su':E(S), 'saha':[{'g':yaz(p), 'tur':s} for q, s in saha for p in polis(q)], 'otopark':E(U(otopark).difference(Y)), 'merkez':merkez, 'bina':bin_, 'agac':nk(lambda t: t.get('natural') == 'tree'), 'isik':nk(lambda t: t.get('highway') == 'traffic_signals'), 'gecit':nk(lambda t: t.get('highway') == 'crossing'), 'dukkan':duk, 'ray':ray, 'hat':hat}
+for d in o['dukkan']:  # kisi adi tasiyan muayenehaneler genel adla yazilir
+    d['ad'] = {'doctors': 'Muayenehane', 'speech_therapist': 'Konuşma Terapisti'}.get(d['tur'], d['ad']).replace('Acedemy', 'Academy')
 json.dump(o, open(sys.argv[2], 'w'), ensure_ascii=False, separators=(',', ':'))
 print({k:len(v) for k, v in o.items()}, 'yuksekligi belli', sum(1 for b in bin_ if b['h']))
