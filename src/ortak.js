@@ -18,3 +18,8 @@ export class Yigin {
 export const sekil = q => { const s = new THREE.Shape(q[0].map(a => new THREE.Vector2(a[0], -a[1]))); for (const d of q.slice(1)) s.holes.push(new THREE.Path(d.map(a => new THREE.Vector2(a[0], -a[1])))); return s; };
 // Duz yazi tabela: gercek logo ya da ozel yazi tipi kullanilmaz
 export const yazi = (metin, { renk = '#fff', zemin = null, w = 1024, h = 160, font = '700 104px "DejaVu Sans", Arial, sans-serif' } = {}) => doku(tuval(w, h, g => { if (zemin) { g.fillStyle = zemin; g.fillRect(0, 0, w, h); } g.fillStyle = renk; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; const o = Math.min(1, w * .92 / g.measureText(metin).width); g.translate(w / 2, h / 2); g.scale(o, o); g.fillText(metin, 0, 6); }));
+
+// Akan gun: gece icin kurulan malzemelerin gunduzdeki parlaklik carpani
+export const GUN = { n: 1, l: [], f: [] };
+export const gunlu = (m, k) => { GUN.l.push([m, m.color.clone(), k]); return m; };
+export const gunUygula = n => { GUN.n = n; for (const [m, r, k] of GUN.l) m.color.copy(r).multiplyScalar(k + (1 - k) * n); for (const f of GUN.f) f(n); };

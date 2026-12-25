@@ -1,0 +1,11 @@
+import * as THREE from 'three';
+// Kapali tur: Starbucks, bulvar, Crash, Muammer Aksoy Caddesi, dere kiyisi, yuruyus yolu, geri donus
+export const DURAK = [['Starbucks', 76, -323.7], ['Crash The People', 23, -394.7], ['Muammer Aksoy Caddesi', -170, -379], ['Ayvalıdere köprüsü', -364, -391], ['Dere kıyısı', -432, -311], ['Yürüyüş yolu', -485, -219], ['Turan Dursun Caddesi', -178, -190], ['Orhan Aspava', 14, -146.4], ['Pablo Artisan Coffee', 13.5, -134], ['Durak Muhallebicisi', 17, -76.5], ['Starbucks', 76, -323.7]];
+const YOL = [[76, -323.7], [70, -345], [68, -353], [50, -372], [23, -394.7], [10, -376], [-90, -379], [-170, -379], [-300, -391], [-364, -391], [-384, -364], [-432, -311], [-485, -219], [-458, -215], [-389, -195], [-265, -186], [-184, -179], [-172, -112], [-72, -100], [8, -97], [14, -146.4], [13.5, -134], [17, -76.5], [58, -94], [66, -200], [70, -300], [76, -323.7]];
+export class Tur {
+  constructor(kok) { this.i = -1; this.yol = YOL; const g = this.g = new THREE.Group(), m = o => new THREE.MeshBasicMaterial({ color: '#ffd23c', transparent: true, depthWrite: false, side: THREE.DoubleSide, ...o }); this.h = new THREE.Mesh(new THREE.TorusGeometry(1.5, .06, 8, 48).rotateX(Math.PI / 2), m({ opacity: .9 })); const s = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 7, 40, 1, true).translate(0, 3.5, 0), m({ opacity: .16 })); g.add(this.h, s); g.visible = false; g.traverse(o => o.userData.aosuz = true); kok.add(g); }
+  cevir(oy) { if (this.i >= 0) { this.i = -1; this.g.visible = false; return false; } let e = 1, u = 1e9; DURAK.slice(0, -1).forEach((d, i) => { const m = Math.hypot(d[1] - oy.x, d[2] - oy.z); if (m < u) { u = m; e = i; } }); this.i = u < 16 ? e + 1 : e; this.yer(); return true; }
+  yer() { const d = DURAK[this.i]; this.g.position.set(d[1], .25, d[2]); this.g.visible = true; }
+  adim(dt, oy) { if (this.i < 0) return; this.t = (this.t || 0) + dt; this.h.position.y = .2 + Math.sin(this.t * 2.2) * .12; const d = DURAK[this.i]; if (Math.hypot(d[1] - oy.x, d[2] - oy.z) < 9) { if (++this.i >= DURAK.length) this.i = 1; this.yer(); } }
+  bilgi(oy, yon) { if (this.i < 0) return null; const d = DURAK[this.i], dx = d[1] - oy.x, dz = d[2] - oy.z; return { ad: 'Sıradaki durak: ' + d[0], m: Math.round(Math.hypot(dx, dz) / 5) * 5, aci: yon + Math.PI - Math.atan2(dx, dz) }; }
+}

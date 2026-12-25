@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { GUN } from './ortak.js';
 import { aracYap, TIPLER } from './arac.js';
 // Butun araclar (park, trafik, oyuncu) tur basina birkac cizim cagrisiyla
 const M = new THREE.Matrix4(), A = new THREE.Matrix4(), T = new THREE.Matrix4(), C = new THREE.Color(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(1, 1, 1), E = new THREE.Euler(0, 0, 0, 'YXZ'), Y = new THREE.Vector3(0, 1, 0);
@@ -11,7 +12,7 @@ export class Filo {
       this.t[tip + kaba] = { o: TIPLER[tip], g: yap(grup, kap), k: yap(tk, kap * 4), n: 0, sR: tek[0].scale.x }; } }
   ekle(tip, renk, x, z, aci, ek = {}) { const v = { tip, renk: new THREE.Color(renk).multiplyScalar(.8), x, z, aci, y: .03, hiz: 0, don: 0, tek: Math.random() * 6, egim: 0, yat: 0, fren: false, isik: false, durum: 'park', L: TIPLER[tip].L, W: TIPLER[tip].W, ...ek }; this.a.push(v); return v; }
   guncelle(kam) { const bx = -Math.sin(kam.yon), bz = -Math.cos(kam.yon); for (const k in this.t) this.t[k].n = 0;
-    for (const v of this.a) { const dx = v.x - kam.x, dz = v.z - kam.z, uz = Math.hypot(dx, dz); if (uz > 260 || uz > 28 && dx * bx + dz * bz < uz * .3) continue; const t = this.t[v.tip + (uz < 38 ? 1 : 4)]; if (t.n >= 90) continue; const i = t.n++; E.set(v.egim, v.aci, v.yat); A.compose(P.set(v.x, v.y, v.z), Q.setFromEuler(E), S); for (const m of t.g) { m.setMatrixAt(i, A); const r = m.userData.rol; if (r === 'boya') m.setColorAt(i, v.renk); else if (r === 'far') m.setColorAt(i, C.setScalar(v.isik && this.gece ? 1 : .32)); else if (r === 'stop') m.setColorAt(i, C.setScalar(v.fren ? 1.25 : v.isik && this.gece ? .5 : .16)); }
+    for (const v of this.a) { const dx = v.x - kam.x, dz = v.z - kam.z, uz = Math.hypot(dx, dz); if (uz > 260 || uz > 28 && dx * bx + dz * bz < uz * .3) continue; const t = this.t[v.tip + (uz < 38 ? 1 : 4)]; if (t.n >= 90) continue; const i = t.n++; E.set(v.egim, v.aci, v.yat); A.compose(P.set(v.x, v.y, v.z), Q.setFromEuler(E), S); for (const m of t.g) { m.setMatrixAt(i, A); const r = m.userData.rol; if (r === 'boya') m.setColorAt(i, v.renk); else if (r === 'far') m.setColorAt(i, C.setScalar(v.isik && GUN.n > .35 ? 1 : .32)); else if (r === 'stop') m.setColorAt(i, C.setScalar(v.fren ? 1.25 : v.isik && GUN.n > .35 ? .5 : .16)); }
       let w = 0; for (const z of t.o.tk) for (const s of [-1, 1]) { const on = z > 0; T.makeRotationY((s < 0 ? Math.PI : 0) + (on ? v.don : 0)); T.multiply(M.makeRotationX(s < 0 ? -v.tek : v.tek)); T.scale(S.setScalar(t.sR)); S.setScalar(1); T.setPosition(s * (t.o.W - .11), t.o.r, z); M.multiplyMatrices(A, T); for (const m of t.k) m.setMatrixAt(i * 4 + w, M); w++; } }
     for (const k in this.t) { const t = this.t[k]; for (const m of t.g) { m.count = t.n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } for (const m of t.k) { m.count = t.n * 4; m.instanceMatrix.needsUpdate = true; } } }
 }

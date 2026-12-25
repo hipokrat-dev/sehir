@@ -1,0 +1,26 @@
+import * as THREE from 'three';
+import { gunlu, mat, rnd, Yigin } from './ortak.js';
+// Ayvalidere kiyisi: agac, lamba, bank, sazlik ve kopru korkulugu. Yollar haritadaki yaya yollaridir.
+export function dereYerlesim(H, D) {
+  const R = rnd(77), kiyi = H.su.flatMap(q => q[0]).filter(p => p[0] > -570 && p[0] < -190 && p[1] > -650 && p[1] < -100), yakin = p => kiyi.reduce((m, a) => Math.min(m, Math.hypot(a[0] - p[0], a[1] - p[1])), 1e9);
+  const agac = [], lamba = [], bank = []; let sa = 2, sl = 6, sb = 13;
+  for (const h of H.hat) { if (h.gecit || h.g.some(p => p[0] < -556 || p[0] > -190 || p[1] < -616 || p[1] > -120) || Math.min(...h.g.map(yakin)) > 48) continue;
+    for (let i = 1; i < h.g.length; i++) { const a = h.g[i - 1], b = h.g[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .5) continue; const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L;
+      const yer = (s, o) => [a[0] + ux * s - uz * o, a[1] + uz * s + ux * o], yes = p => ['cim', 'park', 'toprak'].includes(D.tip(...p)) && [[.9, 0], [-.9, 0], [0, .9], [0, -.9]].every(q => ['cim', 'park', 'toprak'].includes(D.tip(p[0] + q[0], p[1] + q[1])));
+      for (; sa < L; sa += 7 + R() * 7) { const y = R() < .5 ? 1 : -1, p = yer(sa, y * (3.4 + R() * 5)); if (yes(p) && !agac.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 4.5)) agac.push([...p, R() < .16 ? 'cam' : 'yaprak', .75 + R() * .5]); } sa -= L;
+      for (; sl < L; sl += 23) for (const y of [1, -1]) { let o = 1.4; while (o < 4 && D.tip(...yer(sl, y * o)) === 'kaldirim') o += .3; const p = yer(sl, y * (o + .3)); if (o < 4 && D.tip(...p) !== 'yol' && D.tip(...p) !== 'su' && !lamba.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 15)) { lamba.push(p); break; } } sl -= L;
+      for (; sb < L; sb += 34) for (const y of [-1, 1]) { let o = 1; while (o < 4 && D.tip(...yer(sb, y * o)) === 'kaldirim') o += .3; const p = yer(sb, y * (o + .5)); if (o < 4 && yes(p) && !bank.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 16)) { bank.push([...p, Math.atan2(uz * y, -ux * y)]); break; } } sb -= L; } }
+  return { agac: agac.filter(p => !lamba.concat(bank).some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1.8)), lamba, bank };
+}
+export function dereKur(kok, H, D, Y) {
+  const R = rnd(9), metal = mat({ color: '#2c3335', roughness: .5, metalness: .5 }), sil = new Yigin(new THREE.CylinderGeometry(.05, .07, 1, 10), metal), kup = new Yigin(new THREE.SphereGeometry(.19, 16, 10), gunlu(new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc27e').multiplyScalar(6) }), .12), false), tah = new Yigin(null, mat({ color: '#8a5b36', roughness: .75 })), ayak = new Yigin(null, metal), isik = [];
+  for (const [x, z] of Y.lamba) { const y = D.yuk(x, z); sil.ekle(x, y + 1.9, z, 0, 1, 3.8, 1); kup.ekle(x, y + 3.95, z, 0, 1, 1, 1); D.daire(x, z, .1); isik.push([x, y + 3.9, z]); }
+  for (const [x, z, a] of Y.bank) { const y = D.yuk(x, z), c = Math.cos(a), s = Math.sin(a), P = (u, v) => [x + u * c + v * s, z - u * s + v * c]; for (const v of [-.17, 0, .17]) { const p = P(0, v); tah.ekle(p[0], y + .45, p[1], a, 1.7, .04, .14); } for (const h of [.66, .84]) { const p = P(0, -.27); tah.ekle(p[0], y + h, p[1], a, 1.7, .13, .035); } for (const u of [-.68, .68]) { let p = P(u, 0); ayak.ekle(p[0], y + .21, p[1], a, .05, .42, .42); p = P(u, -.25); ayak.ekle(p[0], y + .65, p[1], a, .05, .6, .04); } for (const u of [-.6, 0, .6]) { const p = P(u, -.05); D.daire(p[0], p[1], .26); } }
+  // Sazlik: suyun kiyisina yakin, disari dogru seyrelir
+  const saz = new Yigin(new THREE.ConeGeometry(.035, 1, 3).translate(0, .5, 0), mat({ color: '#ffffff', roughness: 1 }), false), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(), rk = ['#6b7a3c', '#7f8a48', '#55682f', '#9a9152', '#a79a60'];
+  const kopru = p => p[0] > -395 && p[0] < -350 && p[1] < -385 && p[1] > -425;
+  for (const q of H.su) { const g = q[0]; for (let i = 0; i < g.length; i++) { const a = g[i], b = g[(i + 1) % g.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (a[0] < -556 || a[0] > -190 || a[1] < -616 || a[1] > -110 || L > 200) continue; for (let s = 0; s < L; s += 1.1) { if (R() < .38) continue; const cx = a[0] + (b[0] - a[0]) * s / L, cz = a[1] + (b[1] - a[1]) * s / L; if (kopru([cx, cz])) continue; const n = 5 + R() * 7 | 0; for (let k = 0; k < n; k++) { const x = cx + (R() - .5) * 1.5, z = cz + (R() - .5) * 1.5, t = D.tip(x, z); if (t === 'kaldirim' || t === 'yol') continue; const h = .6 + R() * 1.1; M.compose(P.set(x, t === 'su' ? .02 : D.yuk(x, z) - .03, z), Q.setFromEuler(E.set((R() - .5) * .35, R() * 6, (R() - .5) * .35)), S.set(1, h, 1)); saz.matris(M, rk[R() * 5 | 0]); } } } }
+  // Kopru korkuluklari
+  for (const [a, b] of [[[-373, -395.4], [-388.6, -409.2]], [[-368.4, -402.6], [-383, -416.6]]]) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ac = Math.atan2(b[0] - a[0], b[1] - a[1]), n = Math.round(L / 1.5); D.cizgi(a[0], a[1], b[0], b[1], true); for (const h of [.45, .75, 1.08]) ayak.ekle((a[0] + b[0]) / 2, .17 + h, (a[1] + b[1]) / 2, ac, h > 1 ? .09 : .04, h > 1 ? .07 : .035, L); for (let i = 0; i <= n; i++) ayak.ekle(a[0] + (b[0] - a[0]) * i / n, .7, a[1] + (b[1] - a[1]) * i / n, ac, .06, 1.1, .06); }
+  for (const y of [sil, kup, tah, ayak, saz]) y.bitir(kok); return isik;
+}
