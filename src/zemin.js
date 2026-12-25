@@ -14,7 +14,7 @@ export function zeminKur(kok, H, gece) {
   const mC = mat({ map: doku(cimT), roughness: 1 }), mT = mat({ map: doku(cimT), color: '#c9b99a', roughness: 1 });
   const taban = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2600).rotateX(-Math.PI / 2).translate(-100, -.02, -180), mT); dunyaUV(taban.geometry, 5); taban.receiveShadow = true; kok.add(taban);
   kok.add(alan(H.yol, .03, mA, 7), alan(H.otopark, .025, mA, 7), alan(H.kaldirim, .17, mK, 3.2, .17), alan(H.cim, .19, mC, 3, .19), alan(H.park, .1, mC, 3, .1));
-  const dalga = tuval(256, 256, g => { g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256); benek(g, 256, 256, 420, 15, .16, 21); benek(g, 256, 256, 900, 6, .12, 22); }); const mSu = mat({ color: '#2b4a45', roughness: .1, metalness: .05, normalMap: doku(normalYap(dalga, 3), false) }); mSu.normalScale.set(.35, .35); kok.add(alan(H.su, .05, mSu, 9));
+  const dalga = tuval(256, 256, g => { g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256); benek(g, 256, 256, 420, 15, .16, 21); benek(g, 256, 256, 900, 6, .12, 22); }); const mSu = new THREE.MeshPhysicalMaterial({ color: '#35574f', roughness: .16, metalness: 0, specularIntensity: .5, specularColor: '#8fa9b3', normalMap: doku(normalYap(dalga, 3), false) }); mSu.normalScale.set(.35, .35); kok.add(alan(H.su, .05, mSu, 9));
   // Serit cizgileri
   const cz = new Yigin(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mat({ color: '#e9e7df', roughness: .7, polygonOffset: true, polygonOffsetFactor: -4, transparent: true, opacity: .82 }), false);
   const kavsak = p => H.gecit.some(g => Math.hypot(g[0] - p[0], g[1] - p[1]) < 13);
