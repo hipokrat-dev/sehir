@@ -1,0 +1,19 @@
+import * as THREE from 'three';
+export const rnd = t => { let a = t >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; };
+export const tuval = (w, h, ciz) => { const c = document.createElement('canvas'); c.width = w; c.height = h; ciz(c.getContext('2d', { willReadFrequently: true }), w, h); return c; };
+export const doku = (c, renk = true, tek = [1, 1]) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...tek); t.anisotropy = 8; if (renk) t.colorSpace = THREE.SRGBColorSpace; return t; };
+// Yukseklik tuvalinden normal haritasi
+export const normalYap = (c, guc = 2) => { const { width: w, height: h } = c, s = c.getContext('2d').getImageData(0, 0, w, h).data; return tuval(w, h, g => { const o = g.createImageData(w, h), H = (x, y) => s[((y + h) % h * w + (x + w) % w) * 4] / 255; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (H(x - 1, y) - H(x + 1, y)) * guc, dy = (H(x, y - 1) - H(x, y + 1)) * guc, l = Math.hypot(dx, dy, 1), i = (y * w + x) * 4; o.data[i] = (dx / l * .5 + .5) * 255; o.data[i + 1] = (-dy / l * .5 + .5) * 255; o.data[i + 2] = (1 / l * .5 + .5) * 255; o.data[i + 3] = 255; } g.putImageData(o, 0, 0); }); };
+export const benek = (g, w, h, n, r, a, s = 1) => { const q = rnd(s); for (let i = 0; i < n; i++) { const v = q() > .5 ? 255 : 0; g.fillStyle = `rgba(${v},${v},${v},${a * q()})`; g.beginPath(); g.arc(q() * w, q() * h, r * (.3 + q()), 0, 7); g.fill(); } };
+export const mat = o => new THREE.MeshStandardMaterial(o);
+const birim = new THREE.BoxGeometry(1, 1, 1), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(), R = new THREE.Color();
+// Ayni geometriden cok sayida parca: tek cizim cagrisi
+export class Yigin {
+  constructor(geo, mal, golge = true) { this.geo = geo || birim; this.mal = mal; this.m = []; this.c = []; this.golge = golge; }
+  ekle(x, y, z, aci, sx, sy, sz, renk = 0xffffff) { M.compose(p.set(x, y, z), Q.setFromAxisAngle(Y, aci), s.set(sx, sy, sz)); this.m.push(...M.elements); R.set(renk); this.c.push(R.r, R.g, R.b); }
+  matris(m, renk = 0xffffff) { this.m.push(...m.elements); R.set(renk); this.c.push(R.r, R.g, R.b); }
+  bitir(kok) { const n = this.m.length / 16; if (!n) return null; const i = new THREE.InstancedMesh(this.geo, this.mal, n); i.instanceMatrix.array.set(this.m); i.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.c), 3); i.castShadow = this.golge; i.receiveShadow = true; i.frustumCulled = false; kok.add(i); return i; }
+}
+export const sekil = q => { const s = new THREE.Shape(q[0].map(a => new THREE.Vector2(a[0], -a[1]))); for (const d of q.slice(1)) s.holes.push(new THREE.Path(d.map(a => new THREE.Vector2(a[0], -a[1])))); return s; };
+// Duz yazi tabela: gercek logo ya da ozel yazi tipi kullanilmaz
+export const yazi = (metin, { renk = '#fff', zemin = null, w = 1024, h = 160, font = '700 104px "DejaVu Sans", Arial, sans-serif' } = {}) => doku(tuval(w, h, g => { if (zemin) { g.fillStyle = zemin; g.fillRect(0, 0, w, h); } g.fillStyle = renk; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; const o = Math.min(1, w * .92 / g.measureText(metin).width); g.translate(w / 2, h / 2); g.scale(o, o); g.fillText(metin, 0, 6); }));
