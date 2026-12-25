@@ -56,7 +56,7 @@ def yumusat(P, FF, kez, lam=.5, hiza=None):
         if hiza: sab = hiza(kn, sab)
     for _ in range(kez): Q = M@P; P = P.copy(); P[w] += lam*(Q[w]-P[w]); P[kn] = sab if len(kn) else P[kn]
     return P
-def yap(ad, cins, kilo, sac, ust, alt):
+def yap(ad, cins, kilo, sac, ust, alt, hafif=0):
     P = V.copy()
     P += hedef(f'caucasian-{cins}-young')
     for k, w in kilo.items(): P += w*hedef(f'universal-{cins}-young-averagemuscle-{k}weight')
@@ -128,8 +128,12 @@ def yap(ad, cins, kilo, sac, ust, alt):
     mats = [{'name':k,'doubleSided':k in ('ust','alt','sac'),'pbrMetallicRoughness':{'baseColorFactor':v+[1],'metallicFactor':0,'roughnessFactor':.55 if k == 'ten' else .85}} for k,v in ren.items()]
     prim = []
     for isim, Q, TT in par:
+        A_ = A
+        if hafif and len(TT) > 300:
+            import fast_simplification as fs; from scipy.spatial import cKDTree
+            u0, i0 = np.unique(TT, return_inverse=True); q2, t2 = fs.simplify(Q[u0].astype('f4'), i0.reshape(-1,3).astype('i4'), 1-hafif); A_ = A[u0][cKDTree(Q[u0]).query(q2)[1]]; Q, TT = q2.astype(float), t2
         u, inv = np.unique(TT, return_inverse=True); t = inv.reshape(-1,3); p = Q[u].astype('f4'); n = normal(Q, TT)[u].astype('f4')
-        w = A[u]; o = np.argsort(-w, 1)[:,:4]; ww = np.take_along_axis(w, o, 1); ww /= ww.sum(1, keepdims=True)
+        w = A_[u]; o = np.argsort(-w, 1)[:,:4]; ww = np.take_along_axis(w, o, 1); ww /= ww.sum(1, keepdims=True)
         prim.append({'attributes':{'POSITION':koy(p,5126,'VEC3',34962,True),'NORMAL':koy(n,5126,'VEC3',34962),'JOINTS_0':koy(o.astype('u1'),5121,'VEC4',34962),'WEIGHTS_0':koy(ww.astype('f4'),5126,'VEC4',34962)},'indices':koy(t.ravel().astype('u2'),5123,'SCALAR',34963),'material':list(ren).index(isim)})
     ibm = np.tile(np.eye(4,dtype='f4'), (len(K),1,1))
     for i,k in enumerate(K): ibm[i,3,:3] = -ek[k]
@@ -145,4 +149,4 @@ def yap(ad, cins, kilo, sac, ust, alt):
     print(ad, len(buf)//1024, 'KB', sum(len(t) for _,_,t in par), 'ucgen')
 A0 = A.copy()
 for a in [('adam1','male',{'average':1},'kisa','kisa','uzun'),('adam2','male',{'average':.45,'max':.55},'kisa','uzun','uzun'),('kadin1','female',{'average':1},'uzun','kisa','uzun'),('kadin2','female',{'average':.7,'max':.3},'uzun','uzun','uzun')]:
-    A = A0.copy(); yap(*a)
+    A = A0.copy(); yap(*a); A = A0.copy(); yap(a[0]+'_h', *a[1:], hafif=.2)
