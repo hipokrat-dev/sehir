@@ -90,6 +90,6 @@ export const ADRES = {
  "Selen Bozbey Eczanesi": "Uğur Mumcu Blv, Karya29"
 };
 // Haritadaki eski ad -> bugunku tabela
-export const YENI_AD = { 'Crash The People': 'Crash Pub', 'Montea Coffee & Chocolate': 'Montea' };
+export const YENI_AD = { 'Tuğba Kuruyemiş / Nilüfer Özlüce Şube': 'Tuğba Kuruyemiş', 'Crash The People': 'Crash Pub', 'Montea Coffee & Chocolate': 'Montea' };
 // Google Haritalar'da baska adla, baska yerde gorunen eski kayitlar
 export const ESKI = ['Zukka Kafe & Kahvaltı'];
