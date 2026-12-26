@@ -23,9 +23,11 @@ export const tavanY = (t, z) => { const o = TIPLER[t], kb = z > o.kab[0][0] && z
 export class Yikama {
   constructor(v) { let y = 1; while (dolu.includes(y)) y++; this.yuva = y > YUVA ? 0 : y; if (this.yuva) dolu.push(y); this.v = v; this.n = noktalar(v.tip); const N = this.n.length; this.k = new Float32Array(N); this.p = new Float32Array(N); this.y = new Float32Array(N); const k0 = this.k0 = Math.max(.02, v.kir || 0); for (let i = 0; i < N; i++) this.k[i] = k0; this.w = this.n.reduce((a, q) => a + q.w, 0); v.kyv = this.yuva; this.bit = false; this.yukle(); }
   // Yerel noktaya puskurt: kopuk ya da su
-  puskurt(x, y, z, r, dt, kopuk) { const { n, k, p, y: Y } = this; for (let i = 0; i < n.length; i++) { const q = n[i], u = Math.hypot(q.x - x, q.y - y, (q.z - z) * .9); if (u > r) continue; const g = Math.min(1, (1 - u / r) * 1.6) * dt; if (kopuk) { p[i] = Math.min(1, p[i] + g * 4.2); Y[i] = Math.max(Y[i], p[i]); } else { p[i] = Math.max(0, p[i] - g * 4.6); if (p[i] < .5) k[i] = Math.max(0, k[i] - g * (Y[i] > .3 ? 4 : .9)); } } }
+  puskurt(x, y, z, r, dt, kopuk) { const { n, k, p, y: Y } = this; for (let i = 0; i < n.length; i++) { const q = n[i], u = Math.hypot(q.x - x, q.y - y, (q.z - z) * .9); if (u > r) continue; const g = Math.min(1, (1 - u / r) * 1.6) * dt; if (kopuk) { p[i] = Math.min(1, p[i] + g * 4.2); Y[i] = Math.max(Y[i], p[i]); } else { p[i] = Math.max(0, p[i] - g * 4.6); if (p[i] < .5) if (Y[i] > .3) k[i] = Math.max(0, k[i] - g * 4); } } }
   // Ortalama kir, kopuk ve kopuklenmis alan orani
   olc() { let k = 0, p = 0, y = 0; for (let i = 0; i < this.n.length; i++) if (this.n[i].w) { k += Math.min(1, this.k[i] / this.k0); p += this.p[i]; y += this.Y(i); } return { kir: k / this.w, kopuk: p / this.w, alan: y / this.w }; }
+  // Kopuk tamamlaninca gozden kacan ince aralar da kapanir
+  kopukTam() { for (let i = 0; i < this.n.length; i++) { this.y[i] = 1; this.p[i] = Math.max(this.p[i], .85); } this.yukle(); }
   Y(i) { return this.y[i] > .42 ? 1 : this.y[i] / .42; }
   yukle() { if (!this.yuva) return; const o = (this.yuva - 1) * NU * NV * 4; for (let i = 0; i < this.n.length; i++) { b[o + i * 4] = this.k[i] * 255; b[o + i * 4 + 1] = this.p[i] * 255; } tex.needsUpdate = true; }
   bitir(kir = 0) { this.bit = true; this.v.kir = kir; this.v.kyv = 0; const i = dolu.indexOf(this.yuva); if (i >= 0) dolu.splice(i, 1); }

@@ -1,9 +1,13 @@
 // Islerdeki kisiler, elde tasinan urunler, bas ustu isaretleri ve su puskurtme
 import * as THREE from 'three';
 import { mat, tuval, doku, rnd } from './ortak.js';
+import { klip, yumusat } from './hareket.js';
 import { insanYap, yuru, dur, kos, kolHedef, elDuz, TEN } from './insan.js';
 const af = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), v = () => new THREE.Vector3(), T = v(), K = v(), U = v(), Y = v(), Q = new THREE.Quaternion(), M4 = new THREE.Matrix4(), A = v(), B = v(), C = v(), UP = new THREE.Vector3(0, 1, 0);
 let sno = 0; const R = rnd(913);
+// Carpilan kisi: savrulur, yere duser, bir sure yatar, kalkar. y.yer_ 3,9 sn'den geriye sayar
+const kalkF = u => u < .35 ? .02 + u / .35 * .15 : u < .55 ? .17 + (u - .35) / .2 * .4 : .57 + (u - .55) / .45 * .17;
+export function dusAdim(y, dt, D) { y.yer_ -= dt; const t = 3.9 - y.yer_; if (t < .55) { const k = dt / .55; y.x += y.itx * k; y.z += y.itz * k; D.it(y, .3); } if (t < 1.9) { klip(y.g, 'dus', t / .7); yumusat(y.g, 'dus', dt, .08); } else { klip(y.g, 'kalk', kalkF(Math.min(1, (t - 1.9) / 1.7))); yumusat(y.g, 'kalk', dt, .3); } const h = D.yuk(y.x, y.z); y.g.position.set(y.x, h, y.z); y.y = y.yk = h; y.g.rotation.y = y.aci; if (y.yer_ <= 0) { y.yer_ = 0; y.g.userData.yz = null; } }
 export class Kisi {
   constructor(kok, D, ad, r = {}) { sno++; this.g = insanYap(ad, { ten: TEN[sno % 4], ust: '#5a6b74', alt: '#2a2f38', sac: ['#120c09', '#2a1a12', '#17100b'][sno % 3], ayakkabi: '#2a2522', ...r }); kok.add(this.g); Object.assign(this, { D, x: 0, z: 0, aci: 0, faz: R() * 6, hiz: 0, r: .3, vis: false }); this.g.visible = false; }
   koy(x, z, aci = this.aci) { this.x = x; this.z = z; this.aci = aci; this.hiz = 0; this.yk = undefined; this.vis = true; }
@@ -11,7 +15,7 @@ export class Kisi {
   // Hedefe yurur; kalan uzakligi dondurur
   git(dt, x, z, hz = 1.35, yari = .12) { const dx = x - this.x, dz = z - this.z, u = Math.hypot(dx, dz); if (u < yari) { this.hh = 0; return 0; } const f = af(Math.atan2(dx, dz), this.aci); this.aci += f * Math.min(1, dt * 9); this.hh = hz * Math.max(.2, Math.cos(f)) * Math.min(1, .35 + u); const s = Math.min(u, Math.max(this.hiz, .3) * dt); this.x += dx / u * s; this.z += dz / u * s; return u; }
   bak(dt, x, z, h = 7) { this.aci += af(Math.atan2(x - this.x, z - this.z), this.aci) * Math.min(1, dt * h); this.hh = 0; }
-  ciz(dt, o) { const u = Math.hypot(this.x - o.x, this.z - o.z); this.g.visible = this.vis && u < 110; if (!this.g.visible) return false; const h = this.hh || 0; this.hiz += (h - this.hiz) * Math.min(1, dt * 9); this.hh = 0; this.faz += this.hiz > .12 ? this.hiz * dt / (this.hiz > 2.6 ? 1.2 : .72) * Math.PI : 0; this.t = (this.t || 0) + dt; elDuz(this.g); this.g.userData.k.elL.quaternion.identity(); this.hiz > 2.6 ? kos(this.g, this.faz, this.hiz) : this.hiz > .12 ? yuru(this.g, this.faz, Math.min(1, .35 + this.hiz * .6)) : dur(this.g, this.t); const yz = this.D.ince && u < 30 ? this.D.ince(this.x, this.z) : this.D.yuk(this.x, this.z); this.yk = this.yk === undefined ? yz : this.yk + (yz - this.yk) * Math.min(1, dt * 9); this.g.position.set(this.x, this.yk, this.z); this.g.rotation.y = this.aci; return u < 60; }
+  ciz(dt, o) { const u = Math.hypot(this.x - o.x, this.z - o.z); this.g.visible = this.vis && u < 110; if (!this.g.visible) return false; if (this.yer_ > 0) { dusAdim(this, dt, this.D); return false; } const h = this.hh || 0; this.hiz += (h - this.hiz) * Math.min(1, dt * 9); this.hh = 0; this.faz += this.hiz > .12 ? this.hiz * dt / (this.hiz > 2.6 ? 1.2 : .72) * Math.PI : 0; this.t = (this.t || 0) + dt; elDuz(this.g); this.g.userData.k.elL.quaternion.identity(); this.hiz > 2.6 ? kos(this.g, this.faz, this.hiz) : this.hiz > .12 ? yuru(this.g, this.faz, Math.min(1, .35 + this.hiz * .6)) : dur(this.g, this.t); const yz = this.D.ince && u < 30 ? this.D.ince(this.x, this.z) : this.D.yuk(this.x, this.z); this.yk = this.yk === undefined ? yz : this.yk + (yz - this.yk) * Math.min(1, dt * 9); this.g.position.set(this.x, this.yk, this.z); this.g.rotation.y = this.aci; return u < 60; }
 }
 // Govdeye gore yerel nokta: sag (-x), yukari, ileri
 const yer = (h, g, x, y, z) => { const S = Math.sin(g.rotation.y), Co = Math.cos(g.rotation.y); const m = g.matrixWorld.elements; return h.set(m[12] + Co * x + S * z, m[13] + y, m[14] - S * x + Co * z); };
