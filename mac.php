@@ -5,7 +5,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !hash_equals($_SESSION['bel'] ?? ''
 vt()->exec("CREATE TABLE IF NOT EXISTS mac(id INTEGER PRIMARY KEY, kuran INTEGER NOT NULL, rakip INTEGER NOT NULL, durum TEXT NOT NULL, sure INTEGER NOT NULL, kaleci INTEGER NOT NULL DEFAULT 1, teklif TEXT, yanit TEXT, zaman INTEGER NOT NULL);
   CREATE TABLE IF NOT EXISTS sonuc(id INTEGER PRIMARY KEY, a TEXT NOT NULL, b TEXT NOT NULL, ga INTEGER NOT NULL, gb INTEGER NOT NULL, zaman INTEGER NOT NULL)");
 foreach (['mac', 'sonuc'] as $tb) if (!in_array('oyun', array_column(vt()->query("PRAGMA table_info($tb)")->fetchAll(PDO::FETCH_ASSOC), 'name'), true)) { try { vt()->exec("ALTER TABLE $tb ADD COLUMN oyun TEXT NOT NULL DEFAULT 'futbol'"); } catch (PDOException) { /* es zamanli istek ekledi */ } }
-$oyn = ($_POST['oyun'] ?? '') === 'langirt' ? 'langirt' : 'futbol';
+$oyn = in_array($_POST['oyun'] ?? '', ['langirt', 'duello'], true) ? $_POST['oyun'] : 'futbol';
 $ben = (int)$u['id']; $id = (int)($_POST['id'] ?? 0); $is = (string)($_POST['is'] ?? ''); $tz = time();
 $al = function (string $alan) use ($id, $ben) { $m = sor("SELECT * FROM mac WHERE id=? AND $alan=?", [$id, $ben])->fetch(); if (!$m) ver(['hata' => 'Davet artık geçerli değil.'], 404); return $m; };
 $sdp = function (string $k): string { $s = (string)($_POST[$k] ?? ''); $j = json_decode($s, true); if (strlen($s) > 20000 || !is_array($j) || !isset($j['sdp'], $j['type'])) ver(['hata' => 'Bağlantı bilgisi okunamadı.'], 422); return $s; };
