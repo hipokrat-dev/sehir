@@ -1,1 +1,1 @@
-<?php require __DIR__ . '/sistem/ortak.php'; oturum(); $_SESSION = []; session_destroy(); setcookie('ozluce', '', ['expires' => 1, 'path' => '/']); git('giris.php');
+<?php require __DIR__ . '/sistem/ortak.php'; oturum(); $mis = !empty($_SESSION['misafir']); $_SESSION = []; session_destroy(); setcookie('ozluce', '', ['expires' => 1, 'path' => '/']); git($mis ? 'm.php' : 'giris.php');

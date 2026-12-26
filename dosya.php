@@ -1,4 +1,4 @@
-<?php require __DIR__ . '/sistem/ortak.php'; oturum(true); if (!ben()) { http_response_code(401); exit; }
+<?php require __DIR__ . '/sistem/ortak.php'; require __DIR__ . '/sistem/oda.php'; oturum(true); if (!ben() && !misafir()) { http_response_code(401); exit; }
 $y = (string)($_GET['y'] ?? ''); if (!preg_match('~^(assets|model|veri)/[A-Za-z0-9._-]+$~', $y) || str_contains($y, '..')) { http_response_code(404); exit; }
 $f = __DIR__ . '/oyun/' . $y; if (!is_file($f)) { http_response_code(404); exit; }
 $t = ['js' => 'text/javascript; charset=utf-8', 'css' => 'text/css; charset=utf-8', 'json' => 'application/json; charset=utf-8', 'glb' => 'model/gltf-binary', 'jpg' => 'image/jpeg'][pathinfo($f, PATHINFO_EXTENSION)] ?? 'application/octet-stream';
