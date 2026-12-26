@@ -28,4 +28,5 @@ Yollar OpenStreetMap verisidir; Google Haritalar ekran görüntüsüyle üst üs
 ## Kaynaklar
 - Harita: © OpenStreetMap katkıcıları, ODbL. `araclar/harita_yap.py` ile `public/veri/harita.json` üretilir.
 - İnsan modelleri: MakeHuman temel ağı (CC0). `araclar/insan_yap.py` ile üretilir.
+- Oyuncunun yüzü: Higgsfield ile üretilmiş kurgusal bir kişi. `araclar/yuz_hizala.py` ile modele hizalanır (`public/model/yuz.jpg`).
 - Diğer bütün modeller ve dokular kodla çizilir. Mekân adları düz yazıdır, logo kullanılmaz.
