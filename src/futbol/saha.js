@@ -63,7 +63,9 @@ export async function sahaKur(kok, D, ag, { dokunma }) {
   // Kale aglari
   const aglar = [1, -1].map(s => new Ag(g, s, agT, seffaf));
   const isik = []; for (const q of [-1, 1]) for (const z of [-17.2, 0, 17.2]) { const [X, Z] = dunyaya(q * (S.en / 2 - 1.2), z); isik.push([X, 7.9, Z]); }
-  return { g, top, golge: gT, aglar, isik, yap, yU, sv, bina: bg, model: P };
+  // Yandan kamerada bati kafesi ve projektorleri kadraja girmesin
+  const kes = [new THREE.Plane(new THREE.Vector3(1, 0, 0), 14.1).applyMatrix4(g.matrixWorld)], on = g.children.filter(o => o.isMesh && Math.abs(o.position.x + S.en / 2) < .2), yanKes = a => { if (yanKes.a === a) return; yanKes.a = a; for (const ad of ['tesis_celik', 'tesis_kasa', 'tesis_led', 'tesis_demir', 'tel_tel']) { P[ad].material.clippingPlanes = a ? kes : null; P[ad].material.needsUpdate = true; } for (const o of on) o.visible = !a; };
+  return { yanKes, g, top, golge: gT, aglar, isik, yap, yU, sv, bina: bg, model: P };
 }
 // Kale agi: cerceveye bagli, sarkan ve topla esneyen kumas (Verlet)
 class Ag {
