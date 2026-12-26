@@ -8,12 +8,15 @@ export const benek = (g, w, h, n, r, a, s = 1) => { const q = rnd(s); for (let i
 export const mat = o => new THREE.MeshStandardMaterial(o);
 const birim = new THREE.BoxGeometry(1, 1, 1), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(), R = new THREE.Color();
 // Ayni geometriden cok sayida parca: tek cizim cagrisi
+// Uzaktan secilmeyen ince ayrintilar mesafeye gore gizlenir
+export const UZAK = [];
+export const uzakBak = (x, z) => { for (const u of UZAK) u.o.visible = Math.hypot(u.x - x, u.z - z) < u.r; };
 export class Yigin {
   constructor(geo, mal, golge = true) { this.geo = geo || birim; this.mal = mal; this.m = []; this.c = []; this.golge = golge; }
   ekle(x, y, z, aci, sx, sy, sz, renk = 0xffffff) { M.compose(p.set(x, y, z), Q.setFromAxisAngle(Y, aci), s.set(sx, sy, sz)); this.m.push(...M.elements); R.set(renk); this.c.push(R.r, R.g, R.b); }
   matris(m, renk = 0xffffff) { this.m.push(...m.elements); R.set(renk); this.c.push(R.r, R.g, R.b); }
   // Buyuk yiginlar 80 m'lik hucrelere bolunur: ekranda olmayan parca cizilmez
-  bitir(kok, huc = 80) { const n = this.m.length / 16; if (!n) return []; const g = new Map(); for (let i = 0; i < n; i++) { const k = n < 150 ? '' : Math.floor(this.m[i * 16 + 12] / huc) + ',' + Math.floor(this.m[i * 16 + 14] / huc); (g.get(k) || g.set(k, []).get(k)).push(i); } const cik = []; for (const l of g.values()) { const o = new THREE.InstancedMesh(this.geo, this.mal, l.length), A = o.instanceMatrix.array, c = new Float32Array(l.length * 3); l.forEach((i, j) => { for (let q = 0; q < 16; q++) A[j * 16 + q] = this.m[i * 16 + q]; for (let q = 0; q < 3; q++) c[j * 3 + q] = this.c[i * 3 + q]; }); o.instanceColor = new THREE.InstancedBufferAttribute(c, 3); o.castShadow = this.golge; o.receiveShadow = true; o.computeBoundingSphere(); o.matrixAutoUpdate = false; kok.add(o); cik.push(o); } this.m = this.c = null; return cik; }
+  bitir(kok, huc = 80, uzak = 0) { const n = this.m.length / 16; if (!n) return []; const g = new Map(); for (let i = 0; i < n; i++) { const k = n < 150 ? '' : Math.floor(this.m[i * 16 + 12] / huc) + ',' + Math.floor(this.m[i * 16 + 14] / huc); (g.get(k) || g.set(k, []).get(k)).push(i); } const cik = []; for (const l of g.values()) { const o = new THREE.InstancedMesh(this.geo, this.mal, l.length), A = o.instanceMatrix.array, c = new Float32Array(l.length * 3); l.forEach((i, j) => { for (let q = 0; q < 16; q++) A[j * 16 + q] = this.m[i * 16 + q]; for (let q = 0; q < 3; q++) c[j * 3 + q] = this.c[i * 3 + q]; }); o.instanceColor = new THREE.InstancedBufferAttribute(c, 3); o.castShadow = this.golge; o.receiveShadow = true; o.computeBoundingSphere(); o.matrixAutoUpdate = false; kok.add(o); cik.push(o); if (uzak) UZAK.push({ o, x: o.boundingSphere.center.x, z: o.boundingSphere.center.z, r: uzak + o.boundingSphere.radius }); } this.m = this.c = null; return cik; }
 }
 export const sekil = q => { const s = new THREE.Shape(q[0].map(a => new THREE.Vector2(a[0], -a[1]))); for (const d of q.slice(1)) s.holes.push(new THREE.Path(d.map(a => new THREE.Vector2(a[0], -a[1])))); return s; };
 // Duz yazi tabela: gercek logo ya da ozel yazi tipi kullanilmaz

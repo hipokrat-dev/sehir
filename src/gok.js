@@ -19,10 +19,12 @@ export function gokKur(sahne, ren) {
     s=mix(d,s,smoothstep(-.04,.0,Y));gl_FragColor=vec4(s,1.);}` });
   const geo = new THREE.SphereGeometry(1, 48, 32), gok = new THREE.Mesh(geo, m), s2 = new THREE.Scene(), g2 = new THREE.Mesh(geo, m); for (const k of [gok, g2]) { k.scale.setScalar(2400); k.frustumCulled = false; k.renderOrder = -1; } s2.add(g2); sahne.add(gok);
   const pm = new THREE.PMREMGenerator(ren); let rt = null, son = null; sahne.fog = new THREE.FogExp2('#fff', .0008);
-  const gun = new THREE.DirectionalLight('#fff', 1), yon = new THREE.Vector3(); gun.castShadow = true; gun.shadow.mapSize.set(4096, 4096); gun.shadow.bias = -.0004; gun.shadow.normalBias = .04;
+  const gun = new THREE.DirectionalLight('#fff', 1), yon = new THREE.Vector3(); gun.castShadow = true; gun.shadow.mapSize.set(4096, 4096); gun.shadow.bias = -.0004; gun.shadow.normalBias = .075;
   Object.assign(gun.shadow.camera, { left: -75, right: 75, top: 75, bottom: -75, near: 1, far: 420 }); sahne.add(gun, gun.target);
   const D = { gun, gok, n: 1, derin: 0, pozlama: 1,
-    takip(p) { gun.target.position.copy(p); gun.position.copy(p).addScaledVector(yon, 210); gok.position.copy(p); },
+    // Yukaridan bakarken golge alani genisler
+    alan(k) { const c = gun.shadow.camera, r = 75 * k; if (Math.abs(c.right - r) < 6) return; c.left = c.bottom = -r; c.right = c.top = r; c.far = 420 + 260 * (k - 1); c.updateProjectionMatrix(); this.k = k; },
+    takip(p) { gun.target.position.copy(p); gun.position.copy(p).addScaledVector(yon, 210 * (1 + ((this.k || 1) - 1) * .6)); gok.position.copy(p); },
     saat(h, zorla) { h = (h % 24 + 24) % 24; const n = D.n = h > 12 ? yum(18.9, 20, h) : 1 - yum(5.6, 6.8, h), alt = h > 12 ? yum(16.6, 18.6, h) * (1 - yum(19.2, 20, h)) : yum(5.7, 6.4, h) * (1 - yum(7, 8.6, h)), derin = D.derin = h > 12 ? yum(20.4, 22.5, h) : 1 - yum(4, 5.6, h);
       const aci = Math.PI * Math.max(0, Math.min(1, ((h < 1 ? h + 24 : h) - 6) / 14)); yon.set(Math.cos(aci), Math.max(.1, Math.sin(aci) * .95), .42).normalize(); U.g.value.copy(yon);
       for (const [u, k] of [['a', 'ust'], ['b', 'orta'], ['c', 'ufuk'], ['d', 'yer']]) { const r = U[u].value.lerpColors(G[k], A[k], n); if (ALTIN[k]) r.lerp(ALTIN[k], alt * (k === 'orta' ? .55 : .9)); r.lerp(GC, derin * (k === 'yer' ? .3 : .62)); } U.w.value = Math.max(n, alt * .5); U.y.value = derin;

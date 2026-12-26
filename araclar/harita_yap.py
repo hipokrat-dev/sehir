@@ -6,7 +6,7 @@ from shapely.ops import unary_union
 from shapely import make_valid
 d = json.load(open(sys.argv[1])); LO, LA = 28.9143, 40.2220; kx = 111320*math.cos(math.radians(LA)); ky = 110574
 P = lambda p: ((p[0]-LO)*kx, -(p[1]-LA)*ky); r2 = lambda v: round(v, 2)
-SINIR = box(-560, -620, 330, 260)
+SINIR = box(-800, -820, 330, 260)
 def polis(g):
     if g.is_empty: return []
     g = [g] if g.geom_type == 'Polygon' else [q for q in getattr(g, 'geoms', []) if q.geom_type == 'Polygon']
