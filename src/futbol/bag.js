@@ -1,0 +1,16 @@
+// Iki tarayici arasinda dogrudan baglanti (WebRTC). Hostinger yalniz daveti ve ilk el sikismayi tasir.
+const BUZ = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
+export const cevrimici = () => !!window.__uye;
+export async function sor(is, v = {}) { const r = await fetch('mac.php', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ is, bel: window.__uye.bel, ...v }) }); if (r.status === 401) { location.href = 'giris.php'; throw new Error('giris'); } const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.hata || 'Sunucuya ulaşılamadı.'); return j; }
+const topla = pc => new Promise(r => { if (pc.iceGatheringState === 'complete') return r(); const b = () => { clearTimeout(z); r(); }, z = setTimeout(b, 3500); pc.addEventListener('icegatheringstatechange', () => pc.iceGatheringState === 'complete' && b()); });
+export class Bag {
+  constructor(o) { this.o = o; this.pc = new RTCPeerConnection(BUZ); this.k = {}; this.acik = false; this.rtt = 0; this.pc.ondatachannel = e => this.kanal(e.channel); this.pc.onconnectionstatechange = () => { const s = this.pc.connectionState; if (s === 'failed') this.koptu(this.acik ? 'Bağlantı koptu.' : 'Doğrudan bağlantı kurulamadı. İkinizden biri şirket ağında ya da mobil hattaysa ev internetinden deneyin.'); else if (s === 'disconnected') { clearTimeout(this.kz); this.kz = setTimeout(() => this.pc.connectionState !== 'connected' && this.koptu('Rakibin bağlantısı koptu.'), 6000); } }; }
+  kanal(c) { this.k[c.label] = c; c.onmessage = e => { this.son = performance.now(); let m; try { m = JSON.parse(e.data); } catch { return; } if (m.p) return this.yolla({ q: m.p }); if (m.q) { this.rtt = performance.now() - m.q; return; } this.o.mesaj(m); }; c.onclose = () => this.koptu('Rakibin maçtan ayrıldı.'); c.onopen = () => { if (this.k.h?.readyState === 'open' && this.k.g?.readyState === 'open' && !this.acik) { this.acik = true; this.son = performance.now(); this.z = setInterval(() => { this.yolla({ p: performance.now() }); if (performance.now() - this.son > 9000) this.koptu('Rakibinden yanıt gelmiyor.'); }, 1000); this.o.acildi(); } }; }
+  async teklif() { this.kanal(this.pc.createDataChannel('h', { ordered: false, maxRetransmits: 0 })); this.kanal(this.pc.createDataChannel('g')); await this.pc.setLocalDescription(await this.pc.createOffer()); await topla(this.pc); return JSON.stringify(this.pc.localDescription); }
+  async yanit(t) { await this.pc.setRemoteDescription(JSON.parse(t)); await this.pc.setLocalDescription(await this.pc.createAnswer()); await topla(this.pc); return JSON.stringify(this.pc.localDescription); }
+  async kabul(y) { await this.pc.setRemoteDescription(JSON.parse(y)); }
+  // hizli: kaybolsa da olur (durum); guvenli: mutlaka varir (olay)
+  yolla(m, guvenli) { const c = this.k[guvenli ? 'g' : 'h']; if (c?.readyState === 'open' && (guvenli || c.bufferedAmount < 30000)) c.send(JSON.stringify(m)); }
+  koptu(m) { if (this.bitti) return; this.bitti = true; this.kapat(); this.o.koptu(m); }
+  kapat() { this.bitti = true; clearInterval(this.z); clearTimeout(this.kz); for (const c of Object.values(this.k)) { c.onclose = null; try { c.close(); } catch { /* kapali */ } } this.pc.close(); }
+}

@@ -5,7 +5,7 @@ import { gunlu, mat, rnd, sekil, tuval, doku, benek, Yigin, yazi } from './ortak
 const OZEL = {
   1544934686: { h: 20.5, duvar: '#3b3431', cizgi: '#2a2523', aksan: '#d8a62a', tip: 'ofis' },
   1543044394: { h: 19, duvar: '#8c3a2c', cizgi: '#d6c5b0', tip: 'konut' }, 1544934694: { h: 24, duvar: '#cfc3ad', tip: 'konut' }, 1544934693: { h: 24, duvar: '#d3c8b4', tip: 'konut' },
-  1552992538: { h: 26, duvar: '#c8b392', tip: 'konut' }, 1477364957: { atla: true }
+  1552992538: { h: 26, duvar: '#c8b392', tip: 'konut' }, 1477364957: { atla: true }, 1546816287: { atla: true }
 };
 const DUVAR = ['#d2c4a8', '#cdb995', '#d9cfbd', '#c4ad8c', '#bfa888', '#d8d2c6', '#b7a38a', '#c9bfb0'], KORK = ['#8a5b45', '#a89a86', '#6f5a4c', '#b9ad9b', '#7d4d3d'];
 // Cephe aileleri: bolgede gorulen gercek tiplerin kendi cizimimiz. serit: pencere sutunlarini birlestiren dikey panel, ust: son kat rengi, mavi: cam sutun
