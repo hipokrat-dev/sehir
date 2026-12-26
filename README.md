@@ -20,7 +20,7 @@ Begümkent Sitesi'nin blok yerleri, havuzu, tenis kortu ve parkı uydu görünt�
 
 ## Halı saha
 Begümkent'in batısındaki Saraylar Halı Saha. Yeri ve ölçüsü harita verisinden; şeritli çim, tel kafes, projektörler, kulüp binası ve dama zemin uydu ve sokak görüntülerine bakılarak Blender'da modellendi (`araclar/saha_yap.py`). Brandalardaki yazılar temsilîdir. `src/futbol/fizik.js`: top fiziği (yerçekimi, hıza bağlı hava direnci, falso, sekme, yuvarlanma, direk, ağ, tel). `src/futbol/mac.js`: bire bir maç motoru (müdahale, çalım, faul, penaltı, kaleci). `src/futbol/mod.js`: ekran, kamera, çevrimiçi maç. `src/futbol/bag.js`: iki tarayıcı arasında WebRTC.
-Kumanda: W A S D koş, Shift depar, Boşluk şut ya da topa gir, E plase ya da kayarak gir, Q çalım, F aşırtma, V kamera, Esc çık.
+Kumanda: W A S D koş, Shift depar, Boşluk şut ya da topa gir, E plase ya da kayarak gir, Q çalım, F aşırtma, 1-7 şut türü (normal, sert, iç falso, dış falso, düşen, titreyen, aşırtma), vuruştan sonra yön tuşu topa eğim verir, V kamera, Esc çık.
 
 ## Girişli yayın
 `site/`: PHP giriş sistemi, yönetim paneli ve maç daveti. Veriler sunucuda, yayın klasörünün dışındaki `ozluce_veri` içinde tutulur. `araclar/yayinla.sh` derler ve `yayin` dalına koyar; sunucu bu daldan çekilir.

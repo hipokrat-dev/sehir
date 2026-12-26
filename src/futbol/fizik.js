@@ -5,7 +5,7 @@ export const TOP = { m: .43, r: .11, rho: 1.2, g: 9.81, e: .66, mu: .55, yuv: .7
 const A = Math.PI * TOP.r ** 2, I = 2 / 3 * TOP.m * TOP.r ** 2, K = .5 * TOP.rho * A / TOP.m;
 // Suruklenme krizi: yavas topta ~0,5; hizli topta ~0,2
 export const cd = v => .2 + .3 / (1 + Math.exp((v - 11) / 2));
-export const cl = sp => sp <= 0 ? 0 : 1.15 * sp / (2.2 * sp + .98) * .62;
+export const cl = sp => sp <= 0 ? 0 : 1.15 * sp / (2.2 * sp + .98);
 export const yeniTop = (x = 0, z = 0) => ({ x, y: TOP.r, z, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0 });
 // Yuzeye temas: normal n, sekme e, surtunme mu. Donen kabuk olarak kayma/tutunma cozulur. Vurus siddetini dondurur.
 export function temas(b, nx, ny, nz, e, mu, uy = 0, ux = 0, uz = 0) {
@@ -20,6 +20,8 @@ const direkler = []; for (const s of [-1, 1]) { const z = s * S.cz; for (const q
 export function adim(b, dt, olay) {
   const v = Math.hypot(b.vx, b.vy, b.vz), w = Math.hypot(b.wx, b.wy, b.wz), r = TOP.r, ez = b.z, ey = b.y, ex = b.x;
   let ax = 0, ay = -TOP.g, az = 0; if (v > .05) { const f = K * cd(v) * v; ax -= f * b.vx; ay -= f * b.vy; az -= f * b.vz; if (w > .5) { const mx = b.wy * b.vz - b.wz * b.vy, my = b.wz * b.vx - b.wx * b.vz, mz = b.wx * b.vy - b.wy * b.vx, m = Math.hypot(mx, my, mz); if (m > 1e-6) { const l = K * cl(r * w / v) * v * v / m; ax += mx * l; ay += my * l; az += mz * l; } } }
+  // Donmeyen hizli top: dikislerden kaynaklanan duzensiz yan kuvvetle titrer
+  if (b.kn && v > 9 && w < 9) { b.kt = (b.kt || 0) + dt; const h = Math.hypot(b.vx, b.vz) || 1, q = b.kn * Math.sin(b.kt * 17 + b.kf) * Math.min(1, v / 20), d = b.kn * .45 * Math.sin(b.kt * 23 + b.kf * 2); ax += b.vz / h * q; az -= b.vx / h * q; ay += d; }
   const yerde = b.y <= r + .002 && Math.abs(b.vy) < .35; if (yerde) { ay = 0; b.vy = 0; b.y = r;
     // Kayma varsa surtunmeyle donmeye gecer, sonra yuvarlanma direnci
     const kx = b.vx + r * b.wz, kz = b.vz - r * b.wx, k = Math.hypot(kx, kz); if (k > .02) { const q = Math.min(TOP.mu * TOP.g * dt, k / 2.5), tx = -kx / k * q, tz = -kz / k * q; b.vx += tx; b.vz += tz; const c = TOP.m * r / I; b.wx -= c * tz; b.wz += c * tx; }
