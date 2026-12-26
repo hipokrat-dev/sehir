@@ -22,7 +22,7 @@ export function zeminKur(kok, H, gece) {
   // Yaya gecitleri: yola dik seritler
   for (const g of H.gecit) { let en = null, u = 1e9; for (const m of H.merkez) for (let i = 1; i < m.g.length; i++) { const a = m.g[i - 1], b = m.g[i], L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2, t = Math.max(0, Math.min(1, ((g[0] - a[0]) * (b[0] - a[0]) + (g[1] - a[1]) * (b[1] - a[1])) / L2)), q = Math.hypot(g[0] - a[0] - t * (b[0] - a[0]), g[1] - a[1] - t * (b[1] - a[1])); if (q < u) { u = q; en = { m, ux: (b[0] - a[0]) / Math.sqrt(L2), uz: (b[1] - a[1]) / Math.sqrt(L2) }; } } if (!en || u > 3) continue; const ac = Math.atan2(en.ux, en.uz); for (let o = -en.m.en / 2 + .5; o <= en.m.en / 2 - .3; o += 1) cz.ekle(g[0] - en.uz * o, .037, g[1] + en.ux * o, ac, .5, 1, 3.6); }
   cz.bitir(kok);
-  return { mKir, mK, mC, mA, mSu };
+  return { mKir, mK, mC, mA, mSu, mT };
 }
 // Kabartmali yurume seridi ve kirmizi parke yol
 export const cep = (kok, m, g) => kok.add(alan([[g]], .212, m.mA, 7));
@@ -34,3 +34,5 @@ export function yuruyusYolu(kok, hat, en, m) {
   const r = tuval(256, 256, g => { g.fillStyle = '#c9a24d'; g.fillRect(0, 0, 256, 256); benek(g, 256, 256, 3000, 3, .16, 6); g.strokeStyle = '#7a6433'; g.lineWidth = 3; g.strokeRect(0, 0, 256, 256); });
   const s = alan([D(hat, .42)], .222, mat({ map: doku(r), normalMap: doku(normalYap(h, 3), false), roughness: .85 }), .42); kok.add(s);
 }
+// Zeminde merdiven boslugu: istasyonun yerel eksenindeki dikdortgenlerin icindeki pikseller cizilmez
+export function delikAc(z, f, l) { const n = l.length, R = l.map(r => new THREE.Vector4(...r)), F = new THREE.Vector4(f.x, f.z, Math.cos(f.a), Math.sin(f.a)); for (const m of [z.mT, z.mK, z.mC, z.mA]) { const e = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { e?.call(m, s, r); s.uniforms.dlR = { value: R }; s.uniforms.dlF = { value: F }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vDl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDl=(modelMatrix*vec4(position,1.)).xz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vDl;uniform vec4 dlR[${n}];uniform vec4 dlF;`).replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n{vec2 q=vDl-dlF.xy;q=vec2(q.x*dlF.z+q.y*dlF.w,-q.x*dlF.w+q.y*dlF.z);if(abs(q.x)<64.&&abs(q.y)<44.){for(int i=0;i<${n};i++){vec4 d=dlR[i];if(q.x>d.x&&q.x<d.y&&q.y>d.z&&q.y<d.w)discard;}}}`); }; m.customProgramCacheKey = () => 'delik' + m.uuid; m.needsUpdate = true; } }
