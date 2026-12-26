@@ -1,10 +1,10 @@
 // Gece aydinlatmasi: sokak ve yaya yolu lambalari, zemine isik haritasi, far huzmeleri
 import * as THREE from 'three';
-import { GUN, gunlu, mat, tuval, Yigin } from './ortak.js';
+import { GUN, gunlu, mat, tuval, Yigin, SN } from './ortak.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 // Butun lambalarin zemine dusen isigi tek dokuda toplanir; her yuzey yerini bilip dokudan okur.
 // Boylece yuzlerce lamba, sabit bedelle, uzaktan ve drone'dan da gorunur.
-const X0 = -810, Z0 = -830, EN = 1150, BOY = 1100, ADIM = .8, W = Math.ceil(EN / ADIM), Y = Math.ceil(BOY / ADIM), TAVAN = 5;
+const X0 = SN.x - 10, Z0 = SN.z - 10, EN = SN.W + 20, BOY = SN.Y + 20, ADIM = .8, W = Math.ceil(EN / ADIM), Y = Math.ceil(BOY / ADIM), TAVAN = 5;
 const veri = new Uint8Array(W * Y), doku = new THREE.DataTexture(veri, W, Y, THREE.RedFormat, THREE.UnsignedByteType); doku.minFilter = doku.magFilter = THREE.LinearFilter; doku.unpackAlignment = 1; doku.needsUpdate = true;
 const alanV = new THREE.Vector4(X0, Z0, 1 / (W * ADIM), 1 / (Y * ADIM)), guc = new THREE.Vector3(1, .72, .42); for (const o of [doku, alanV, guc]) o.clone = () => o;
 const RENK = new THREE.Color('#ffd09a');
@@ -20,7 +20,7 @@ export function lambalariDik(kok, H, D, agac, hazir) {
   const bina = (x, z) => B[Math.max(0, Math.min(Y - 1, (z - Z0) / ADIM | 0)) * W + Math.max(0, Math.min(W - 1, (x - X0) / ADIM | 0))];
   const kv = new Map(), key = (x, z) => Math.floor(x / 20) * 4096 + Math.floor(z / 20), koy = (x, z) => { const k = key(x, z); (kv.get(k) || kv.set(k, []).get(k)).push([x, z]); }, bos = (x, z, r) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const p of kv.get(key(x + a * 20, z + b * 20)) || []) if (Math.hypot(p[0] - x, p[1] - z) < r) return false; return true; };
   const ag = new Map(); for (const a of agac) { const k = Math.floor(a[0] / 4) * 4096 + Math.floor(a[1] / 4); (ag.get(k) || ag.set(k, []).get(k)).push(a); } const agacYok = (x, z) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const p of ag.get(Math.floor(x / 4 + a) * 4096 + Math.floor(z / 4 + b)) || []) if (Math.hypot(p[0] - x, p[1] - z) < 1.3) return false; return true; };
-  const icte = (x, z) => x > -790 && x < 320 && z > -810 && z < 250, uygun = (x, z, r) => { if (!icte(x, z) || !bos(x, z, r) || !agacYok(x, z)) return false; const t = D.tip(x, z); if (t === 'yol' || t === 'su' || t === 'otopark') return false; for (const [a, b] of [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]]) if (bina(x + a, z + b) || D.kopru(x + a, z + b)) return false; if (H.gecit.some(g => Math.hypot(g[0] - x, g[1] - z) < 3.4) || D.havuzda?.(x, z) || H.saha.some(s => ic(s.g[0], x, z))) return false; return D.it({ x, z }, .45) === null; };
+  const icte = (x, z) => x > SN.x + 10 && x < SN.x + SN.W - 10 && z > SN.z + 10 && z < SN.z + SN.Y - 10, uygun = (x, z, r) => { if (!icte(x, z) || !bos(x, z, r) || !agacYok(x, z)) return false; const t = D.tip(x, z); if (t === 'yol' || t === 'su' || t === 'otopark') return false; for (const [a, b] of [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]]) if (bina(x + a, z + b) || D.kopru(x + a, z + b)) return false; if (H.gecit.some(g => Math.hypot(g[0] - x, g[1] - z) < 3.4) || D.havuzda?.(x, z) || H.saha.some(s => ic(s.g[0], x, z))) return false; return D.it({ x, z }, .45) === null; };
   for (const h of hazir) koy(h[0], h[2]);
   const yol = [], yaya = [];
   const yuru = (g, ara, bas, f) => { let s = bas; for (let i = 1; i < g.length; i++) { const a = g[i - 1], b = g[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .01) continue; const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L; for (; s < L; s += ara) f(a[0] + ux * s, a[1] + uz * s, ux, uz); s -= L; } };

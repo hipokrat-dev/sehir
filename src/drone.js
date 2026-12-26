@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { mat } from './ortak.js';
+import { mat, SN } from './ortak.js';
 export const TAVAN = 450;
-const X0 = -800, Z0 = -820, W = 565, Y = 540;
+const X0 = SN.x, Z0 = SN.z, W = SN.W / 2, Y = SN.Y / 2;
 // Kus bakisi gezinti: oyuncu yerde bekler, drone ustunden gezer
 export class Drone {
   constructor(o) { Object.assign(this, o); this.acik = false; this.x = this.z = 0; this.y = 2; this.aci = 0; this.vx = this.vz = this.vy = 0; this.hiz = 0; this.arac = 'drone'; const g = this.g = new THREE.Group(), k = mat({ color: '#e8eaec', roughness: .35 }), s = mat({ color: '#25282c', roughness: .5 }), ek = (geo, m, x, y, z, h = g) => { const p = new THREE.Mesh(geo, m); p.position.set(x, y, z); p.castShadow = true; h.add(p); return p; }; const gv = ek(new THREE.SphereGeometry(.2, 24, 14), k, 0, 0, 0); gv.scale.set(1, .5, 1.45); ek(new THREE.SphereGeometry(.075, 16, 12), s, 0, -.07, .25); this.per = []; for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const kol = ek(new THREE.CylinderGeometry(.022, .026, .42, 8).rotateZ(Math.PI / 2), s, a * .22, .03, b * .22); kol.rotation.y = -a * b * Math.PI / 4; ek(new THREE.CylinderGeometry(.038, .038, .09, 12), s, a * .37, .07, b * .37); const p = new THREE.Group(); p.position.set(a * .37, .125, b * .37); g.add(p); ek(new THREE.BoxGeometry(.4, .006, .03), s, 0, 0, 0, p); const d = ek(new THREE.CircleGeometry(.21, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#20252a', transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide }), 0, .002, 0, p); d.castShadow = false; d.userData.aosuz = true; this.per.push(p); ek(new THREE.SphereGeometry(.017, 8, 8), new THREE.MeshBasicMaterial({ color: b > 0 ? '#ff4838' : '#3dff86' }), a * .37, .02, b * .37); } g.scale.setScalar(1.25); g.visible = false; this.kok.add(g); }

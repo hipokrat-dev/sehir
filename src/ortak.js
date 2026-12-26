@@ -26,3 +26,6 @@ export const yazi = (metin, { renk = '#fff', zemin = null, w = 1024, h = 160, fo
 export const GUN = { n: 1, l: [], f: [] };
 export const gunlu = (m, k) => { GUN.l.push([m, m.color.clone(), k]); return m; };
 export const gunUygula = n => { GUN.n = n; for (const [m, r, k] of GUN.l) m.color.copy(r).multiplyScalar(k + (1 - k) * n); for (const f of GUN.f) f(n); };
+
+// Harita sinirlari (metre): bati, kuzey, en, boy
+export const SN = { x: -960, z: -960, W: 1430, Y: 1360 };

@@ -71,6 +71,9 @@ export const EK = [
   ["Qabile", -13, -698, "pub", "Abdi İpekçi Cd"],
   ["Bay Midye", 100, -601, "fast_food", "Özlüce Blv"],
   ["Yalıköy Çiftliği", -494, -564, "restaurant", "Muammer Aksoy Cd"],
+  ["Karya Davet", -87.67, 219.08, "restaurant", "Uğur Mumcu Blv 2, Karya"],
+  ["Cemil", -72.18, 220.19, "restaurant", "Uğur Mumcu Blv, Karya"],
+  ["Levent Tantuni", -92.84, 218.71, "fast_food", "Uğur Mumcu Blv, Karya"],
   ["Nox Veteriner", -551, -256, "veterinary", "415. Sk"]
 ];
 export const ADRES = {

@@ -1,5 +1,6 @@
+import { SN } from './ortak.js';
 // Yaya yolu: 1 m'lik izgarada A*. Kaldirim ucuz, tasit yolu pahali, yaya geciti ucuz; bina, agac, su kapali.
-const X0 = -800, Z0 = -820, W = 1130, Y = 1080, KUT = 1.4142;
+const X0 = SN.x, Z0 = SN.z, W = SN.W, Y = SN.Y, KUT = 1.4142;
 const MAL = { kaldirim: 10, park: 12, otopark: 15, toprak: 15, cim: 16, yol: 36, su: 0 };
 export class YolBul {
   constructor(H, D) { this.D = D; const m = this.m = new Uint8Array(W * Y), c = document.createElement('canvas'); c.width = W; c.height = Y; const g = c.getContext('2d', { willReadFrequently: true }); g.setTransform(1, 0, 0, 1, -X0, -Z0);

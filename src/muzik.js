@@ -1,0 +1,9 @@
+// Karya'daki canli muzik: kendi bestemiz (araclar/muzik_yap.js), bir kez uretilip veri/muzik.json'a kondu.
+import { baglam } from './futbol/ses.js';
+// Uzakta bogukca duyulur, yaklastikca acilir; salonun icinde net
+export class CanliMuzik {
+  constructor(x, z) { this.x = x; this.z = z; this.b = []; this.i = 0; this.g = 0; }
+  adim(dt, k, ic) { const { x, z } = k, u = ic ? 0 : x > 1500 ? 999 : Math.hypot(x - this.x, z - this.z, (k.y || 0) * .8); this.uz = u; const a = baglam(); if (!a) return; if (u < 170 && !this.haz && !((this.bek = (this.bek || 0) - dt) > 0)) { this.haz = true; const c = a.A; fetch('veri/muzik.json').then(r => r.json()).then(l => l.forEach((q, i) => { const u = Uint8Array.from(atob(q), h => h.charCodeAt(0)), p = c.decodeAudioData(u.buffer, b => { this.b[i] = b; }, () => {}); p?.catch?.(() => {}); })).catch(() => { this.haz = false; this.bek = 9; }); }
+    const { A, GR } = a, hd = ic ? .95 : u < 130 ? .8 * (1 - u / 130) ** 1.9 : 0; this.hd = hd; if (!this.b[0]) return; if (!this.n) { this.f = A.createBiquadFilter(); this.f.type = 'lowpass'; this.v = A.createGain(); this.v.gain.value = 0; this.p = A.createStereoPanner(); this.f.connect(this.v).connect(this.p).connect(GR.canli); this.n = 1; }
+    if (hd > 0 && !this.src) { const s = this.src = A.createBufferSource(); s.buffer = this.b[this.i++ % 2] || this.b[0]; s.connect(this.f); s.onended = () => { if (this.src === s) this.src = null; }; s.start(); } else if (!hd && this.src && (this.son = (this.son || 0) + dt) > 4) { this.src.stop(); this.src = null; } if (hd) this.son = 0;
+    const t = A.currentTime, yan = ic ? 0 : Math.sin(Math.atan2(this.x - x, this.z - z) - (k.yon || 0)); this.v.gain.setTargetAtTime(hd, t, .15); this.f.frequency.setTargetAtTime(ic ? 11000 : 420 + 2300 * Math.max(0, 1 - u / 60) ** 1.5, t, .2); this.p.pan.setTargetAtTime(-yan * Math.min(.7, u / 40), t, .15); } }
