@@ -28,8 +28,8 @@ export function gokKur(sahne, ren) {
     saat(h, zorla) { h = (h % 24 + 24) % 24; const n = D.n = h > 12 ? yum(18.9, 20, h) : 1 - yum(5.6, 6.8, h), alt = h > 12 ? yum(16.6, 18.6, h) * (1 - yum(19.2, 20, h)) : yum(5.7, 6.4, h) * (1 - yum(7, 8.6, h)), derin = D.derin = h > 12 ? yum(20.4, 22.5, h) : 1 - yum(4, 5.6, h);
       const aci = Math.PI * Math.max(0, Math.min(1, ((h < 1 ? h + 24 : h) - 6) / 14)); yon.set(Math.cos(aci), Math.max(.1, Math.sin(aci) * .95), .42).normalize(); U.g.value.copy(yon);
       for (const [u, k] of [['a', 'ust'], ['b', 'orta'], ['c', 'ufuk'], ['d', 'yer']]) { const r = U[u].value.lerpColors(G[k], A[k], n); if (ALTIN[k]) r.lerp(ALTIN[k], alt * (k === 'orta' ? .55 : .9)); r.lerp(GC, derin * (k === 'yer' ? .3 : .62)); } U.w.value = Math.max(n, alt * .5); U.y.value = derin;
-      gun.color.lerpColors(G.gunRenk, A.gunRenk, n).lerp(ALTIN.gunRenk, alt * .85); gun.intensity = kar(kar(4, 3.1, alt), .55, n) * (1 - derin * .97); gun.shadow.radius = kar(2.2, 7, n);
-      sahne.fog.color.lerpColors(G.sis, A.sis, n).lerp(ALTIN.sis, alt * .6).lerp(GC, derin * .6); sahne.fog.density = kar(.0007, .00085, n); D.pozlama = kar(kar(.74, 1.18, alt), 1.32, n); D.guc = kar(kar(1.15, 1.3, alt), .62, n);
+      gun.color.lerpColors(G.gunRenk, A.gunRenk, n).lerp(ALTIN.gunRenk, alt * .85); gun.intensity = kar(kar(4, 3.1, alt), .55, n) * (1 - derin * .72); gun.shadow.radius = kar(2.2, 7, n);
+      sahne.fog.color.lerpColors(G.sis, A.sis, n).lerp(ALTIN.sis, alt * .6).lerp(GC, derin * .6); sahne.fog.density = kar(.0007, .00085, n); D.pozlama = kar(kar(.74, 1.18, alt), 1.32, n); D.guc = kar(kar(1.15, 1.3, alt), .62, n) + derin * .45;
       if (zorla || son === null || Math.abs(h - son) > .12) { const es = [U.a, U.b].map(u => u.value.clone()); for (const u of [U.a, U.b]) { const c = u.value, l = c.r * .25 + c.g * .65 + c.b * .1; c.lerp(new THREE.Color(l * 1.04, l, l * .97), (1 - n) * (.5 + alt * .3)); } const y = pm.fromScene(s2, 0, .1, 5000); U.a.value.copy(es[0]); U.b.value.copy(es[1]); sahne.environment = y.texture; rt?.dispose(); rt = y; son = h; gunUygula(n); } }
   }; return D;
 }
