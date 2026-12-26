@@ -73,7 +73,7 @@ def yaz(ad,d,sn=None,**ek):
     q=np.stack(q,1);B=np.round(q*32767).astype('<i2').tobytes();C[ad]=dict(n=len(P),sn=round(sn or len(P)/30,3),q=base64.b64encode(B).decode(),k=[[round(float(v),3) for v in p] for p in P],**ek);print(ad,len(P),'kare',C[ad]['sn'],'sn',ek,'kalca y',P[:,1].min().round(2),P[:,1].max().round(2))
 def yuruyus(ad,s,a0,a1,n0,n1):
     d=al(s);v=d[1][min(a1+n0,len(d[1])-1)]-d[1][a0];d=don(d,eks([0,1,0],-np.arctan2(v[0],v[2])));d,yol,b=dongu(yere(d),a0,a1,n0,n1);yaz(ad,solbas(ortala(d)),adim=round(float(yol/2),3),hiz=round(float(yol/(b[1]/30)),2));print('   ',b)
-if __name__=='__main__':
+if __name__=='__main__' and sys.argv[2:]!=['ek']:
     yuruyus('yuru','35_01',5,45,28,40);yuruyus('kos','09_01',1,14,18,24);yuruyus('depar','16_46',1,11,18,24)
     d=yon(yere(al('140_06')),470);yaz('hazir',ortala(kes(d,386,560)))
     d=al('78_29');v=d[1][40]-d[1][4];d=yon(d,20);v=d[1][30]-d[1][10];print('kayma yonu',v.round(2));d,yol,b=dongu(yere(d),2,20,14,24);yaz('yan',ortala(d),adim=round(float(yol),3),yonx=float(np.sign(v[0])));print('   ',b)
@@ -101,3 +101,21 @@ if __name__=='__main__':
     W,P,alt=govde(kes(al('90_16'),94,126),False);P[:,1]=np.linspace(.93,.17,len(P))**1.0;G=fk(W,P);alt=np.min([G[a][:,1] for a in G],0);P[:,1]+=np.maximum(0,.09-alt)*.6;yaz('dus',ortala((W,P)))
     d=yon(yere(al('02_01')),20) if 0 else None
     json.dump(dict(kemik=KEM,klip=C),open('public/veri/hareket.json','w'),separators=(',',':'))
+# Ziplama ve comelme: var olan dosyaya eklenir.  python3 araclar/hareket_yap.py <bvh klasoru> ek
+def alt_(d): W,P=d;G=fk(W,P);return np.min([G[a][:,1]+np.minimum(0,np.einsum('nij,j->ni',W[a],[0,0,.13])[:,1])-.075 for a in ('ayakL','ayakR')],axis=0)
+def havasiz(d):  # ucus yuksekligini cikarir: yuksekligi oyun fizigi verir
+    a=np.maximum(0,alt_(d));W,P=d;P=P.copy();P[:,1]-=a;return (W,P),a
+def cokert(d,dy,on=0.):  # kalcayi dy kadar indirir, ayaklar yerinde kalir (iki kemikli ters kinematik)
+    W,P=d;G=fk(W,P);W={k:v.copy() for k,v in W.items()};P=P.copy();P[:,1]-=dy;P[:,2]+=on;G2=fk(W,P);l1=np.linalg.norm(T['altbacakL']);l2=np.linalg.norm(T['ayakL'])
+    for t in 'LR':
+        for i in range(len(P)):
+            h=G2['ustbacak'+t][i];a=G['ayak'+t][i];dz=G['altbacak'+t][i];v=a-h;u=min(np.linalg.norm(v),l1+l2-.004);e=v/np.linalg.norm(v);b=dz-(G['ustbacak'+t][i]+G['ayak'+t][i])/2;b=b+np.array([0,0,.05]);b-=e*(b@e);b/=np.linalg.norm(b);x=(l1*l1-l2*l2+u*u)/(2*u);k=h+e*x+b*np.sqrt(max(0,l1*l1-x*x));a2=h+e*u
+            W['ustbacak'+t][i]=hiz(dz-G['ustbacak'+t][i],k-h)@W['ustbacak'+t][i];W['altbacak'+t][i]=hiz(a-dz,a2-k)@W['altbacak'+t][i]
+    return W,P
+def ek():
+    global C;J=json.load(open('public/veri/hareket.json'));C=J['klip']
+    d=yon(yere(al('118_05')),55);d=kes(d,46,100);d,a=havasiz(d);h=np.where(a>.03)[0];yaz('zip',ortala(d),kalk=int(h[0]),inis=int(h[-1]));print('   yukseklik',a.max().round(2))
+    d=al('75_01');v=d[1][44]-d[1][26];d=don(d,eks([0,1,0],-np.arctan2(v[0],v[2])));d=kes(yere(d),24,50);d,a=havasiz(d);h=np.where(a>.03)[0];print('   kosarak',h,a.round(2));yaz('kzip',ortala(d),kalk=int(h[0]),inis=int(h[-1]))
+    d=al('77_14');v=d[1][230]-d[1][150];d=don(d,eks([0,1,0],-np.arctan2(v[0],v[2])));d,yol,b=dongu(yere(d),140,205,26,60);d=solbas(ortala(d));d=cokert(d,.13);W,P=d;W['kafa']=np.array([eks([1,0,0],-.18)@m for m in W['kafa']]);yaz('comyuru',(W,P),adim=round(float(yol/2),3),hiz=round(float(yol/(b[1]/30)),2));print('   ',b)
+    json.dump(dict(kemik=KEM,klip=C),open('public/veri/hareket.json','w'),separators=(',',':'))
+if __name__=='__main__' and sys.argv[2:]==['ek']: ek()

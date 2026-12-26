@@ -12,7 +12,7 @@ export function zeminKur(kok, H, gece) {
   const mK = mat(parke(['#8d857b', '#857d74', '#968e84', '#7f786f'], 'kare')), mKir = mat(parke(['#96604c', '#8b5745', '#a06a54', '#7f4f40', '#99705c'], 'balik'));
   const cimT = tuval(512, 512, g => { g.fillStyle = '#4f6a2f'; g.fillRect(0, 0, 512, 512); const R = rnd(3); for (let i = 0; i < 16000; i++) { g.strokeStyle = `hsl(${72 + R() * 34},${30 + R() * 28}%,${18 + R() * 22}%)`; const x = R() * 512, y = R() * 512; g.beginPath(); g.moveTo(x, y); g.lineTo(x + R() * 5 - 2, y - 3 - R() * 6); g.stroke(); } });
   const mC = mat({ map: doku(cimT), roughness: 1 }), mT = mat({ map: doku(cimT), color: '#c9b99a', roughness: 1 });
-  const taban = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2600).rotateX(-Math.PI / 2).translate(-100, -.02, -180), mT); dunyaUV(taban.geometry, 5); taban.receiveShadow = true; kok.add(taban);
+  const taban = new THREE.Mesh(new THREE.PlaneGeometry(10000, 10000).rotateX(-Math.PI / 2).translate(-100, -.02, -180), mT); dunyaUV(taban.geometry, 5); taban.receiveShadow = true; kok.add(taban);
   kok.add(alan(H.yol, .03, mA, 7), alan(H.otopark, .025, mA, 7), alan(H.kaldirim, .17, mK, 3.2, .17), alan(H.cim, .19, mC, 3, .19), alan(H.park, .1, mC, 3, .1));
   const dalga = tuval(256, 256, g => { g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256); benek(g, 256, 256, 420, 15, .16, 21); benek(g, 256, 256, 900, 6, .12, 22); }); const mSu = new THREE.MeshPhysicalMaterial({ color: '#35574f', roughness: .16, metalness: 0, specularIntensity: .5, specularColor: '#8fa9b3', normalMap: doku(normalYap(dalga, 3), false) }); mSu.normalScale.set(.35, .35); kok.add(alan(H.su, .05, mSu, 9));
   // Serit cizgileri
