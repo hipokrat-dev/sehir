@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { tipSec, renkSec } from './arac.js';
 import { mat, Yigin, tuval, doku, normalYap, benek, gunlu, rnd, sekil } from './ortak.js';
 import { insanYap, dur, TEN } from './insan.js';
 // Begumkent Sitesi ve Ayvalidere yaya kopruleri. Yerlesim uydu goruntusune, cephe ve giris sokak gorunumune bakilarak kendi modellerimizle kuruldu.
@@ -55,7 +56,7 @@ export function begumKur(kok, H, D, filo) {
   const go = insanYap('adam2', { ten: TEN[1], ust: '#1d2f4d', alt: '#1a1d24', ayakkabi: '#141414', sac: '#17100c' }); go.position.set(-182.4, .19, -37.4); { const k = go.userData.k.kafa, s = new THREE.Mesh(new THREE.CylinderGeometry(.115, .108, .06, 24), mat({ color: '#16243c', roughness: .7 })); s.position.set(0, .19, .015); const v = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .012, 20, 1, false, -1.2, 2.4), mat({ color: '#0f1420', roughness: .3 })); v.position.set(0, .165, .06); k.add(s, v); } go.rotation.y = Math.PI / 2; kok.add(go);
   // Park halindeki araclar
   const R = rnd(19), RK = ['#f1f1ef', '#e9e9e9', '#1a1c20', '#8b8f94', '#5b6066', '#b9bcc0', '#7a1b1d', '#22334f'], TT = ['sedan', 'hatch', 'suv', 'sedan', 'hatch']; for (const [a, b] of PARK) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L; { const cg = new Yigin(null, mat({ color: '#e9e7e0', roughness: .85 }), false), ac = Math.atan2(ux, uz); for (let s = 1.125; s < L; s += 2.75) for (const y of [1, -1]) { const x = a[0] + ux * s - uz * 5.0 * y, z = a[1] + uz * s + ux * 5.0 * y; if (D.tip(x, z) === 'otopark') cg.ekle(x, .034, z, ac, 4.5, .012, .11); } cg.bitir(kok); }
-    for (let s = 2.5; s < L - 1.6; s += 2.75) for (const y of [1, -1]) { if (R() < .52) continue; const x = a[0] + ux * s - uz * 4.8 * y, z = a[1] + uz * s + ux * 4.8 * y; if ([-1.9, 0, 1.9].some(q => D.yakin(x - uz * q, z + ux * q, 1.1).size && (() => { const p = { x: x - uz * q, z: z + ux * q }; return D.it(p, 1.05); })())) continue; filo.ekle(TT[R() * 5 | 0], RK[R() * 8 | 0], x, z, Math.atan2(-uz * y, ux * y) + (R() < .8 ? Math.PI : 0)); } }
+    for (let s = 2.5; s < L - 1.6; s += 2.75) for (const y of [1, -1]) { if (R() < .52) continue; const x = a[0] + ux * s - uz * 4.8 * y, z = a[1] + uz * s + ux * 4.8 * y; if ([-1.9, 0, 1.9].some(q => D.yakin(x - uz * q, z + ux * q, 1.1).size && (() => { const p = { x: x - uz * q, z: z + ux * q }; return D.it(p, 1.05); })())) continue; const tt = tipSec(R); filo.ekle(tt, renkSec(tt, R), x, z, Math.atan2(-uz * y, ux * y) + (R() < .8 ? Math.PI : 0)); } }
   kopruKur(kok, D, kure, isik); kutu.bitir(kok); ince.bitir(kok, 60, 95); sil.bitir(kok); kure.bitir(kok);
   const S = { isik, kol, go, ac: 0, aci: 0, t: 0, konusma: null };
   S.engel = o => S.aci < .9 && o.arac && Math.abs(o.x + 182) < 9 && Math.abs(o.z + 32) < 9 ? Array.from({ length: 12 }, (_, i) => ({ x: -182.2, z: -28.9 - i * .55, r: .16 })) : [];

@@ -6,4 +6,4 @@ if (ayar('kapali') === '1' && !$u['yonetici']) { sayfa('Oyun kapalı', '<h1>Oyun
 $h = file_get_contents(__DIR__ . '/oyun/index.html');
 $v = json_encode(['ad' => $u['ad'], 'yonetici' => (bool)$u['yonetici'], 'bel' => belirtec(), 'duyuru' => ayar('duyuru')], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store');
-echo str_replace('</body>', '<script>window.__uye=' . $v . '</script><script src="uye.js?3" defer></script></body>', $h);
+echo str_replace('</body>', '<script>window.__uye=' . $v . '</script><script src="uye.js?4" defer></script></body>', $h);
