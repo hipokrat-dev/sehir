@@ -1,4 +1,5 @@
 // Banka, sandalyeye ve yere oturma. E: yakin oturma yerine; C: bulundugun yere. Yon tusu ya da E ile kalkilir.
+import { klip } from './hareket.js';
 import { yuru, dur, otur, bankOtur, yereOtur, pozSakla, pozKar } from './insan.js';
 const yum = f => f * f * (3 - 2 * f), fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 export class Oturma {
@@ -13,6 +14,8 @@ export class Oturma {
   poz(t) { const s = this.s, g = this.oy.g; s.yer ? yereOtur(g, t) : (s.q.gir[0] > .2 ? bankOtur : otur)(g, s.q.y - this.taban, Math.sin(t * .35) * .5); }
   adim(dt, t) { const s = this.s, o = this.oy, g = o.g, q = s.q; s.t += dt; o.zaman += dt; o.hiz = 0; this.taban = this.D.yuk(s.P.x, s.P.z); const yer = f => { o.x = s.P.x + (q.x - s.P.x) * f; o.z = s.P.z + (q.z - s.P.z) * f; };
     if (s.e === 'git') { const f = Math.min(1, s.t / s.sure); o.x = s.b.x + (s.P.x - s.b.x) * f; o.z = s.b.z + (s.P.z - s.b.z) * f; const h = Math.hypot(s.P.x - s.b.x, s.P.z - s.b.z) > .25 && f < .55 ? Math.atan2(s.P.x - s.b.x, s.P.z - s.b.z) : q.aci; o.aci += fark(h, o.aci) * Math.min(1, dt * 12); o.faz += dt * 7; yuru(g, o.faz, .7); if (f >= 1 && Math.abs(fark(q.aci, o.aci)) < .12) { o.aci = q.aci; dur(g, o.zaman); pozSakla(g); s.e = 'in'; s.t = 0; } else if (f >= 1) dur(g, o.zaman); }
+    else if (s.e === 'in' && !s.yer) { const f = Math.min(1, s.t / 1.05); klip(g, 'otur', f); pozSakla(g); this.poz(o.zaman); pozKar(g, yum(Math.max(0, (f - .5) / .5))); yer(yum(Math.min(1, f / .72))); if (f >= 1) s.e = 'dur'; }
+    else if (s.e === 'kalk' && !s.yer) { const f = Math.min(1, s.t / .9); this.poz(o.zaman); pozSakla(g); klip(g, 'otur', 1 - f); pozKar(g, yum(Math.min(1, f / .4))); yer(1 - yum(Math.max(0, (f - .28) / .72))); if (f >= 1) { this.s = null; this.D.it(o, .3, []); } }
     else if (s.e === 'in') { const f = yum(Math.min(1, s.t / (s.yer ? .75 : .6))); this.poz(o.zaman); pozKar(g, f); g.userData.k.gogus.rotation.x += Math.sin(f * Math.PI) * .38; yer(f); if (s.yer) o.aci = s.a0 + fark(q.aci, s.a0) * f; if (f >= 1) s.e = 'dur'; }
     else if (s.e === 'dur') { yer(1); this.poz(o.zaman); if (s.t > .9 && Math.hypot(t.x, t.y) > .3) this.kalk(); }
     else { const f = yum(Math.min(1, s.t / .55)); dur(g, o.zaman); pozKar(g, f); g.userData.k.gogus.rotation.x += Math.sin(f * Math.PI) * .42; yer(1 - f); if (f >= 1) { this.s = null; this.D.it(o, .3, []); } }
