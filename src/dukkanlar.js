@@ -49,7 +49,29 @@ export const EK = [
   ["Felovia Gurme Plus", 22.3, -422.8, "fast_food", "Özlüce Blv 33"],
   ["Otto Burger", 196.1, -281.5, "fast_food", "323. Sk 16/C"],
   ["Yu to Korean Toast", 162.1, -280.7, "fast_food", "163. Sk 24"],
-  ["Watsons", 4.5, -22.2, "beauty", "Ahmet Taner Kışlalı Blv 17"]
+  ["Watsons", 4.5, -22.2, "beauty", "Ahmet Taner Kışlalı Blv 17"],
+  ["Pizzarico", 78, -527, "restaurant", "Özlüce Blv"],
+  ["Porselano", 186, -445, "interior_decoration", "320. Sk"],
+  ["Ewos Chocolate", 238, -340, "cafe", "Muammer Aksoy Cd"],
+  ["Atmosfer Fırın", 79, -213, "restaurant", "Özlüce Blv"],
+  ["Müstesna Çikolata", -190, 43, "chocolate", "Turan Dursun Cd"],
+  ["Uzay Pastanesi", -243, 90, "pastry", "412. Sk"],
+  ["Aragula Italian", -187, 94, "restaurant", "401. Sk"],
+  ["Radyo Gastro Pub", 16, -387, "pub", "Özlüce Blv"],
+  ["Just English", -236, -392, "language_school", "Muammer Aksoy Cd"],
+  ["Hupp.co", -110, -203, "cafe", "403. Sk"],
+  ["Muggle's Coffee", -106, -129, "cafe", "403. Sk"],
+  ["Yummy Donuts", -345, -98, "pastry", "411. Sk"],
+  ["Taze Dükkan", -377, -116, "greengrocer", "Cavit Orhan Tütengil Cd"],
+  ["Özdemiroğlu Kebap", -14, 213, "restaurant", "Uğur Mumcu Blv"],
+  ["Özgen Gurme", -710, 89, "restaurant", "Cavit Orhan Tütengil Cd"],
+  ["Art Store", -747, 162, "interior_decoration", "342. Sk"],
+  ["Özhan Marketler", -624, 171, "supermarket", "Uğur Mumcu Blv"],
+  ["Zuva Garden", -477, -397, "cafe", "416. Sk"],
+  ["Qabile", -13, -698, "pub", "Abdi İpekçi Cd"],
+  ["Bay Midye", 100, -601, "fast_food", "Özlüce Blv"],
+  ["Yalıköy Çiftliği", -494, -564, "restaurant", "Muammer Aksoy Cd"],
+  ["Nox Veteriner", -551, -256, "veterinary", "415. Sk"]
 ];
 export const ADRES = {
  "Yonca Eczanesi": "Muammer Aksoy Cd 26A",
@@ -69,3 +91,5 @@ export const ADRES = {
 };
 // Haritadaki eski ad -> bugunku tabela
 export const YENI_AD = { 'Crash The People': 'Crash Pub', 'Montea Coffee & Chocolate': 'Montea' };
+// Google Haritalar'da baska adla, baska yerde gorunen eski kayitlar
+export const ESKI = ['Zukka Kafe & Kahvaltı'];

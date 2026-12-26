@@ -1,6 +1,6 @@
 // Dukkan ici tanimlari. OZEL: sube fotograflarina bakilarak kendi cizimimizle kurulanlar. Digerleri turune gore sablondan uretilir.
 // Fiyat, logo ve gercek kisi yoktur.
-import { EK, ADRES, YENI_AD } from './dukkanlar.js';
+import { EK, ADRES, YENI_AD, ESKI } from './dukkanlar.js';
 const F = 'Ürünler şube fotoğraflarında görülenlerden seçildi; menünün tamamı değil.', T = 'Temsilî içerik: bu işletmenin gerçek içi ve ürünleri doğrulanmadı.';
 const u = (ad, acik, tip, renk, ek) => ({ ad, acik, tip, renk, ek });
 const K = { latte: u('Latte', 'Espresso ve bol sıcak süt.', 'kupa', '#c69a6d'), americano: u('Americano', 'Sıcak suyla açılmış espresso.', 'kupa', '#2b1609'), cappuccino: u('Cappuccino', 'Espresso üstüne kalın süt köpüğü.', 'kupa', '#e4cba6'), filtre: u('Filtre Kahve', 'Süzülerek demlenen sade kahve.', 'kupa', '#2f190c'), turk: u('Türk Kahvesi', 'Köpüklü, telvesiyle pişen kahve.', 'kupa', '#3b1f10'), buzlu: u('Buzlu Kahve', 'Buz üstüne soğuk kahve.', 'uzun', '#4a2a16'), buzluL: u('Buzlu Latte', 'Buz, soğuk süt ve espresso.', 'uzun', '#b98a5c', true), limon: u('Limonata', 'Taze limon, su ve şeker.', 'uzun', '#f0dc7a'), cay: u('Çay', 'İnce belli bardakta demli siyah çay.', 'cay'), ayran: u('Ayran', 'Yoğurt, su ve tuz.', 'ayran'), kola: u('Kola', 'Buzlu, gazlı içecek.', 'uzun', '#2c120a'), su: u('Su', 'Soğuk içme suyu.', 'uzun', '#dfeef5'),
@@ -35,8 +35,8 @@ const TURDEN = { ice_cream: 'pastry', cafe: 'cafe', chocolate: 'pastry', pastry:
 const KAH = { cafe: 1, restaurant: 1, fast_food: 1, pub: 1, pastry: 1, chocolate: 1, ice_cream: 1, pasta: 1 };
 export const oturmali = d => !!KAH[d.tur];
 export function hazirla(H) {
-  for (const [ad, x, z, tur, adres] of EK) { const v = H.dukkan.find(d => d.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr') && Math.hypot(d.p[0] - x, d.p[1] - z) < 60); if (v) { v.adres = adres; continue; } H.dukkan.push({ p: [x, z], ad, tur, adres, kat: null }); }
-  H.dukkan = H.dukkan.filter(d => d.p[0] < 322);
+  for (const [ad, x, z, tur, adres] of EK) { const v = H.dukkan.find(d => (a => a === ad.toLocaleLowerCase('tr') || a.startsWith(ad.toLocaleLowerCase('tr').slice(0, 9)))(d.ad.toLocaleLowerCase('tr')) && Math.hypot(d.p[0] - x, d.p[1] - z) < 60); if (v) { v.adres = adres; continue; } H.dukkan.push({ p: [x, z], ad, tur, adres, kat: null }); }
+  H.dukkan = H.dukkan.filter(d => d.p[0] < 322 && !ESKI.includes(d.ad));
   for (const d of H.dukkan) { d.adres ||= ADRES[d.ad]; const o = OZEL[d.ad]; if (o) { d.ozel = o; d.cep = o.cep; } d.kisaAd = YENI_AD[d.ad]; }
 }
 // Bir dukkanin ic tanimi
