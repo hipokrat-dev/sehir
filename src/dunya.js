@@ -7,7 +7,9 @@ export class Dunya {
     for (const b of H.bina) if (!H.ici?.includes(b.id)) { const z = b.parca?.filter(q => !q.min) || []; if (z.length && z.length < b.parca.length) z.forEach(q => this.cokgen(q.g)); else this.cokgen(b.g); } }
   tip(x, z) { const a = (x - SN.x) * this.o | 0, b = (z - SN.z) * this.o | 0; if (a < 0 || b < 0 || a >= this.W || b >= this.Y) return 'toprak'; const v = this.m[b * this.W + a]; return v > 238 ? 'yol' : v > 190 ? 'otopark' : v > 130 ? 'cim' : v > 90 ? 'kaldirim' : v > 40 ? 'park' : v > 10 ? 'toprak' : 'su'; }
   kopru(x, z) { for (const k of this.kp) { const dx = x - k.a[0], dz = z - k.a[1], s = dx * k.ux + dz * k.uz; if (s > -.2 && s < k.L + .2 && Math.abs(-dx * k.uz + dz * k.ux) < k.en / 2 + .1) return .24 + .5 * Math.sin(Math.max(0, Math.min(1, s / k.L)) * Math.PI); } return 0; }
-  yuk(x, z) { const kp = this.kopru(x, z); if (kp) return kp; return { yol: .03, otopark: .03, cim: .19, kaldirim: .19, park: .1, toprak: 0, su: -.3 }[this.tip(x, z)]; }
+  // Dukkan tabani gibi yukseltilmis duz alanlar: { x, z, S, C, w, d, y }
+  kat(x, z) { for (const q of this.kt || []) { const dx = x - q.x, dz = z - q.z; if (Math.abs(dx) > 14 || Math.abs(dz) > 14) continue; if (Math.abs(q.C * dx - q.S * dz) < q.w && Math.abs(q.S * dx + q.C * dz) < q.d) return q.y; } return null; }
+  yuk(x, z) { const kt = this.kat(x, z); if (kt !== null) return kt; const kp = this.kopru(x, z); if (kp) return kp; return { yol: .03, otopark: .03, cim: .19, kaldirim: .19, park: .1, toprak: 0, su: -.3 }[this.tip(x, z)]; }
   koy(e, x0, z0, x1, z1) { for (let a = Math.floor(x0 / HUC); a <= Math.floor(x1 / HUC); a++) for (let b = Math.floor(z0 / HUC); b <= Math.floor(z1 / HUC); b++) { const k = a * 4096 + b; (this.i.get(k) || this.i.set(k, []).get(k)).push(e); } return e; }
   // Tasinabilir esyanin engelleri kaldirilir
   sil(l) { const s = new Set(l); for (const [k, q] of this.i) if (q.some(e => s.has(e))) this.i.set(k, q.filter(e => !s.has(e))); }
