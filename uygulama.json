@@ -1,0 +1,10 @@
+{
+ "id": "./", "name": "Özlüce City Game", "short_name": "Özlüce", "description": "Özlüce ve 29 Ekim Mahallesi'nde açık dünya şehir oyunu.",
+ "lang": "tr", "dir": "ltr", "start_url": "./", "scope": "./", "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "any",
+ "background_color": "#0c1420", "theme_color": "#0c1420", "categories": ["games"],
+ "icons": [
+  { "src": "simge-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "simge-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "simge-maske.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ]
+}
