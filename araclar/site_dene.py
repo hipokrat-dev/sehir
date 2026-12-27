@@ -11,6 +11,11 @@ try:
         s.goto(f'http://127.0.0.1:{P}/'); s.fill('[name=ad]', 'deneme'); s.fill('[name=sifre]', sf); s.click('button'); s.wait_for_selector('#grs'); s.wait_for_timeout(5000)
         r = s.evaluate("()=>[...document.querySelectorAll('#grs .krt button')].map(b=>{const q=b.getBoundingClientRect(),i=b.querySelector('img');return [i.src.split('/').pop(),i.naturalWidth,q.width>60&&q.height>40&&q.bottom<=innerHeight+1&&q.top>=0]})"); print(r)
         if len(r) < 9 or not all(a[1] and a[2] for a in r): hata.append('KART eksik ya da ekran disinda')
+        # Hesaba kayit: para sunucuya yazilir, bos tarayicida geri gelir
+        s.evaluate("()=>{localStorage.setItem('sehir.para','777');localStorage.setItem('sehir.hayat',JSON.stringify({en:42,gun:3}))}")
+        k = s.evaluate("async()=>{const v={};for(const k of ['para','hayat','hosg'])v[k]=localStorage.getItem('sehir.'+k);const r=await fetch('kayit.php',{method:'POST',body:new URLSearchParams({bel:__uye.bel,v:JSON.stringify({t:Date.now(),v})})});const x=await fetch('kayit.php',{method:'POST',body:new URLSearchParams({bel:'yanlis',v:'{}'})}).catch(()=>0);return [r.status,x.status]}"); hata[:] = [h for h in hata if not (h.startswith('400') and 'kayit.php' in h)]
+        c2 = b.new_context(storage_state={'cookies': s.context.cookies(), 'origins': []}); s2 = c2.new_page(); s2.set_default_timeout(300000); s2.goto(f'http://127.0.0.1:{P}/'); s2.wait_for_selector('#grs'); g = s2.evaluate("()=>[localStorage.getItem('sehir.para'),localStorage.getItem('sehir.hayat')]"); print(k, g)
+        if k != [204, 400] or g[0] != '777' or '42' not in (g[1] or ''): hata.append('KAYIT calismadi')
         if cik:
             for i, (a, c) in enumerate([(1366, 650), (1024, 768), (768, 1024), (390, 660), (740, 330)]): s.set_viewport_size({'width': a, 'height': c}); s.wait_for_timeout(1500); s.screenshot(path=f'{cik}{i}.png', timeout=120000)
         b.close()
