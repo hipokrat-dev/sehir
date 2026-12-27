@@ -2,7 +2,8 @@
 // Parmaklar toplanir ve avuca dogru hafif kivrilir; el on kol dogrultusuna, avuc ici bacaga bakar.
 import * as THREE from 'three';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ar = (a, b, t) => { t = Math.max(0, Math.min(1, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
-export function elDuzelt(o, avuc) {
+export function elDuzelt(o, avuc, kavra) {
+  const MF = kavra ? ['R', 'L'].map(() => [new Float32Array(o.geometry.attributes.position.count * 3), new Float32Array(o.geometry.attributes.position.count * 3)]) : null;
   const g = o.geometry, p = g.attributes.position, nr = g.attributes.normal, J = g.attributes.skinIndex, W = g.attributes.skinWeight, ix = g.index.array, sk = o.skeleton, ad = sk.bones.map(b => b.name), n = p.count, yer = i => V().setFromMatrixPosition(sk.boneInverses[i].clone().invert());
   for (const y of ['L', 'R']) { const ke = ad.indexOf('el' + y), ka = ad.indexOf('altkol' + y), B = yer(ke), f = B.clone().sub(yer(ka)).normalize(), w = new Float32Array(n), l = []; for (let i = 0; i < n; i++) { let q = 0; for (let k = 0; k < 4; k++) if (J.getComponent(i, k) === ke) q += W.getComponent(i, k); w[i] = q; if (q > .5) l.push(i); }
     // Ayni yerdeki koseler birlesik: parmaklar bagli parcalara ayrilir
@@ -15,13 +16,15 @@ export function elDuzelt(o, avuc) {
     // Basparmak: ucu otekilerin ortalamasindan en sapan parca
     const yon = en.c.map(u => P[uc(u)].clone().sub(B).normalize()), sap = yon.map((a, i) => yon.reduce((s, b, j) => s + (i === j ? 0 : a.angleTo(b)), 0)); const bi = sap.indexOf(Math.max(...sap)), pr = en.c.filter((_, i) => i !== bi); let bas = en.c[bi];
     const orta = V(); pr.forEach(u => orta.add(P[uc(u)])); orta.divideScalar(pr.length); const d = orta.clone().sub(B).normalize(), tb = P[uc(bas)].clone().sub(B); const uca = pr.map(u => P[uc(u)]).sort((a, b) => a.clone().sub(b).dot(tb)); const yan = uca.at(-1).clone().sub(uca[0]); yan.addScaledVector(d, -yan.dot(d)).normalize(); const an = V().crossVectors(d, yan).normalize(); if (tb.dot(an) < 0) an.negate(); // an: avuc ici yonu
-    const N = P.map(a => a.clone()), Q = P.map(() => new THREE.Quaternion());
+    // sik 0: dinlenen el; sik 1: bir sapi kavrayan yumruk (morph hedefi)
+    const kur = sik => { const N = P.map(a => a.clone()), Q = P.map(() => new THREE.Quaternion());
     for (const u of en.c) { const b_ = u === bas, tip = P[uc(u)], rmin = Math.min(...u.map(i => P[i].distanceTo(B))), kk = V(); let s = 0; for (const i of u) if (P[i].distanceTo(B) < rmin + boy * .07) { kk.add(P[i]); s++; } kk.divideScalar(s); const e = tip.clone().sub(kk), L = e.length(); e.normalize();
       // Parmak ortalama dogrultuya toplanir, sonra avuca kivrilir
-      const he = b_ ? e.clone().lerp(d, .66).addScaledVector(an, .16).normalize() : e.clone().lerp(d, .8).normalize(), q0 = new THREE.Quaternion().setFromUnitVectors(e, he), eks = V().crossVectors(he, an).normalize(), top = b_ ? .35 : .95; const nn = V().crossVectors(eks, he).normalize();
-      for (const i of u) { const s0 = P[i].clone().sub(kk), t = s0.dot(e), k = ar(-.012, .02, t), qa = new THREE.Quaternion().slerp(q0, k), a = s0.applyQuaternion(qa), T = a.dot(he), H = a.dot(nn), Y = a.dot(eks), kap = top / L, th = Math.max(0, T) * kap; const x = T > 0 ? Math.sin(th) / kap - H * Math.sin(th) : T, z = T > 0 ? (1 - Math.cos(th)) / kap + H * Math.cos(th) : H; N[i] = kk.clone().addScaledVector(he, x).addScaledVector(nn, z).addScaledVector(eks, Y); Q[i].setFromAxisAngle(eks, th).multiply(qa); } }
+      const he = b_ ? (sik ? e.clone().lerp(d, .62).addScaledVector(an, .62) : e.clone().lerp(d, .66).addScaledVector(an, .16)).normalize() : e.clone().lerp(d, sik ? .95 : .8).normalize(), q0 = new THREE.Quaternion().setFromUnitVectors(e, he), eks = V().crossVectors(he, an).normalize(), top = b_ ? (sik ? 1.15 : .35) : sik ? 4.1 : .95; const nn = V().crossVectors(eks, he).normalize();
+      for (const i of u) { const s0 = P[i].clone().sub(kk), t = s0.dot(e), k = ar(-.012, .02, t), qa = new THREE.Quaternion().slerp(q0, k), a = s0.applyQuaternion(qa), T = a.dot(he), H = a.dot(nn), Y = a.dot(eks), kap = top / L, th = Math.max(0, T) * kap; const x = T > 0 ? Math.sin(th) / kap - H * Math.sin(th) : T, z = T > 0 ? (1 - Math.cos(th)) / kap + H * Math.cos(th) : H; N[i] = kk.clone().addScaledVector(he, x).addScaledVector(nn, z).addScaledVector(eks, Y); Q[i].setFromAxisAngle(eks, th).multiply(qa); } } return [N, Q]; };
+    const [N, Q] = kur(0), [NK, QK] = kavra ? kur(1) : [];
     // Butun el: on kol dogrultusuna ve avuc yonune cevrilir; bilekte yumusak gecis
     const pd = avuc(y).clone(); pd.addScaledVector(f, -pd.dot(f)).normalize(); const z1 = V().crossVectors(d, an), z2 = V().crossVectors(f, pd), a1 = an.clone().addScaledVector(d, -an.dot(d)).normalize(); const R1 = new THREE.Matrix4().makeBasis(d, a1, z1.normalize()), R2 = new THREE.Matrix4().makeBasis(f, pd, z2.normalize()), qt = new THREE.Quaternion().setFromRotationMatrix(R2.multiply(R1.transpose()));
     (elDuzelt.b ||= []).push([o.material.name, y, en.c.length, +(d.angleTo(f) * 57.3).toFixed(), +(2 * Math.acos(Math.min(1, Math.abs(qt.w))) * 57.3).toFixed()]);
-    const no = V(), a = V(); for (let i = 0; i < n; i++) { if (w[i] <= .001) continue; const k = id[i], q = new THREE.Quaternion().slerp(qt, ar(0, 1, w[i])); a.copy(N[k]).sub(B).applyQuaternion(q).add(B); p.setXYZ(i, a.x, a.y, a.z); no.fromBufferAttribute(nr, i).applyQuaternion(Q[k]).applyQuaternion(q); nr.setXYZ(i, no.x, no.y, no.z); } }
-  p.needsUpdate = nr.needsUpdate = true; }
+    const no = V(), a = V(), a2 = V(), n0 = V(); for (let i = 0; i < n; i++) { if (w[i] <= .001) continue; const k = id[i], q = new THREE.Quaternion().slerp(qt, ar(0, 1, w[i])); a.copy(N[k]).sub(B).applyQuaternion(q).add(B); p.setXYZ(i, a.x, a.y, a.z); n0.fromBufferAttribute(nr, i); no.copy(n0).applyQuaternion(Q[k]).applyQuaternion(q); nr.setXYZ(i, no.x, no.y, no.z); if (MF) { const [mp, mn] = MF[y === 'R' ? 0 : 1]; a2.copy(NK[k]).sub(B).applyQuaternion(q).add(B).sub(a).toArray(mp, i * 3); n0.applyQuaternion(QK[k]).applyQuaternion(q).sub(no).toArray(mn, i * 3); } } }
+  p.needsUpdate = nr.needsUpdate = true; return MF; }
