@@ -1,6 +1,12 @@
 // Hava yuzeyleri: butun standart malzemelere islaklik, su birikintisi ve kar eklenir. Malzeme kurulmadan once yuklenmeli
 import * as THREE from 'three';
 export const HAVA = { uHv: { value: new THREE.Vector4(0, 0, 0, 0) } };
+// Parlama onlemi: yansima yumusakca sikistirilir (beyaz leke ve kivilcim olmaz), uzak kabartma puruzluluge katilir, lamba dibindeki asiri aydinlik kisilir
+{ const C = THREE.ShaderChunk, de = (k, a, b) => { if (!C[k].includes(a)) console.warn('golgeleyici degismis', k); C[k] = C[k].replace(a, b); };
+  de('lights_physical_pars_fragment', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', 'vec3 prS=irradiance*BRDF_GGX(directLight.direction,geometryViewDir,geometryNormal,material);reflectedLight.directSpecular+=prS/(1.+max(prS.r,max(prS.g,prS.b))*1.15);');
+  de('lights_physical_pars_fragment', 'clearcoatSpecularDirect += ccIrradiance * BRDF_GGX_Clearcoat( directLight.direction, geometryViewDir, geometryClearcoatNormal, material );', 'vec3 prC=ccIrradiance*BRDF_GGX_Clearcoat(directLight.direction,geometryViewDir,geometryClearcoatNormal,material);clearcoatSpecularDirect+=prC/(1.+max(prC.r,max(prC.g,prC.b))*1.15);');
+  de('lights_physical_fragment', 'float geometryRoughness = max( max( dxy.x, dxy.y ), dxy.z );', 'vec3 dxn=max(abs(dFdx(normal)),abs(dFdy(normal)));float geometryRoughness=max(max(dxy.x,dxy.y),dxy.z);geometryRoughness=max(geometryRoughness,min(.45,max(max(dxn.x,dxn.y),dxn.z)*.8));');
+  de('lights_pars_begin', 'float distanceFalloff = 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );', 'float distanceFalloff=1.0/(pow(lightDistance,decayExponent)+0.9);'); }
 const KOD = `
 #ifndef USE_SKINNING
 if(uHv.x+uHv.y>.004){vec3 hw=cameraPosition-vViewPosition*mat3(viewMatrix);if(hw.x<2500.){float hy=(normal*mat3(viewMatrix)).y;float n1=hvN(hw.xz*.33),n2=hvN(hw.xz*1.9+7.);
