@@ -37,3 +37,6 @@ Yollar OpenStreetMap verisidir; Google Haritalar ekran görüntüsüyle üst üs
 - İnsan modelleri: MakeHuman temel ağı (CC0). `araclar/insan_yap.py` ile üretilir.
 - Oyuncunun yüzü: Higgsfield ile üretilmiş, oyun karakteri tarzında kurgusal bir yüz. `araclar/yuz_hizala.py` ile modele hizalanır (`public/model/yuz.jpg`).
 - Diğer bütün modeller ve dokular kodla çizilir. Mekân adları düz yazıdır, logo kullanılmaz.
+
+## Uygulama olarak yükleme (PWA)
+`site/uygulama.json`, `site/kur.js`, `site/calis.js`, simgeler `araclar/simge_yap.py`. Telefon arayüzü `src/telefon.js`, tam ekran `src/tamekran.js`.

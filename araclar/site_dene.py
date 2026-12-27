@@ -11,6 +11,9 @@ try:
         s.goto(f'http://127.0.0.1:{P}/'); s.fill('[name=ad]', 'deneme'); s.fill('[name=sifre]', sf); s.click('button'); s.wait_for_selector('#grs'); s.wait_for_timeout(5000)
         r = s.evaluate("()=>[...document.querySelectorAll('#grs .krt button')].map(b=>{const q=b.getBoundingClientRect(),i=b.querySelector('img');return [i.src.split('/').pop(),i.naturalWidth,q.width>60&&q.height>40&&q.bottom<=innerHeight+1&&q.top>=0]})"); print(r)
         if len(r) < 9 or not all(a[1] and a[2] for a in r): hata.append('KART eksik ya da ekran disinda')
+        # Uygulama olarak yuklenebilirlik
+        u = s.evaluate("async()=>{const m=await(await fetch('uygulama.json')).json(),i=[];for(const q of m.icons)i.push((await fetch(q.src)).status);const w=await navigator.serviceWorker.ready;return [m.display,i,w.active?.scriptURL.split('/').pop(),!!document.querySelector('link[rel=manifest]'),!!window.__pwa]}"); y = s.context.new_cdp_session(s).send('Page.getInstallabilityErrors')['installabilityErrors']; print(u, y)
+        if u[1] != [200] * 3 or u[2] != 'calis.js' or not u[3] or not u[4] or [q for q in y if q['errorId'] != 'in-incognito']: hata.append('PWA yuklenemiyor')
         # Hesaba kayit: para sunucuya yazilir, bos tarayicida geri gelir
         s.evaluate("()=>{localStorage.setItem('sehir.para','777');localStorage.setItem('sehir.hayat',JSON.stringify({en:42,gun:3}))}")
         k = s.evaluate("async()=>{const v={};for(const k of ['para','hayat','hosg'])v[k]=localStorage.getItem('sehir.'+k);const r=await fetch('kayit.php',{method:'POST',body:new URLSearchParams({bel:__uye.bel,v:JSON.stringify({t:Date.now(),v})})});const x=await fetch('kayit.php',{method:'POST',body:new URLSearchParams({bel:'yanlis',v:'{}'})}).catch(()=>0);return [r.status,x.status]}"); hata[:] = [h for h in hata if not (h.startswith('400') and 'kayit.php' in h)]
