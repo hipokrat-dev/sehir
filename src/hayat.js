@@ -15,6 +15,10 @@ export class Hayat {
   // Yurume, kosma ve is hizi carpani
   get hiz() { return (1 - .32 * this.acik + .08 * this.kasli) * (this.uyku < 10 ? .78 : this.uyku < 25 ? .92 : 1) * (this.en < 1 ? .55 : this.en < 12 ? .55 + this.en / 12 * .3 : this.en < 25 ? .85 + (this.en - 12) / 13 * .15 : 1); }
   get kosamaz() { return this.en < 8 || this.uyku < 5; }
+  get yavas() { return this.uyku < 25 || this.en < 25; }
+  // m metreyi yuruyerek gitmenin bedeli: adim adim, oyundaki hiz ve tukenme kurallariyla ayni. Yolda uyku biterse 5 saatlik uyku da eklenir
+  yolHesabi(m, is) { const h = Object.create(this, { en: { value: this.en, writable: true }, uyku: { value: this.uyku, writable: true } }), dt = .5, r = { sn: 0, spor: 0, uyudu: 0 }, z = 1 + .25 * this.acik - .15 * this.kasli; let kal = m; while (kal > 0 && r.sn < 7200) { const kos = !h.kosamaz && kal > 14, v = (kos ? 5.2 : 1.75) * h.hiz * (this.oy.yukK ?? 1), k = (v > 3 ? 2.3 : v > .5 ? 1.25 : 1) * (is && !r.uyudu ? 1.2 : 1) * z; if (v > .5) r.spor += dt / 60 * (v > 3 ? .8 : .12); h.en = Math.max(0, h.en - dt * k * 100 / 1500); h.uyku = Math.max(0, h.uyku - dt * (is && !r.uyudu ? 1.35 : 1) * 100 / 1560); r.sn += dt; kal -= v * dt; if (h.uyku <= 0) { r.uyudu++; h.uyku = 32; h.en = Math.max(3, h.en - 18); } } return { ...r, en: h.en, uyku: h.uyku }; }
+  yolIsle(r) { this.en = r.en; this.uyku = r.uyku; this.bg.s += r.spor; const g = Math.floor(this.gun); this.gun += r.sn / GUN_SN; if (Math.floor(this.gun) > g) this.gunSonu(); this.uyU = this.uyku < 10 ? 2 : this.uyku < 25 ? 1 : 0; this.uyT = 10; this.ciz(); this.yaz(); }
   // Uyku: sabah 7'ye kadar dinlenir, yeni gun baslar
   uyu(saatKur) { saatKur?.(); this.gunSonu(); this.gun = Math.floor(this.gun) + 1; this.uyku = 100; this.uyU = 0; this.en = Math.max(8, this.en - 14); this.uy = 0; this.ciz(); this.yaz(); setTimeout(() => this.de('Günaydın', `${this.gun + 1}. gün başladı, dinlendin.${this.en < 45 ? ' Kahvaltı iyi gelir: mutfakta bir şey hazırla.' : ''}`, 7), 1200); }
   tazele() { if (this.t - (this.tzT ?? -999) > 240) { this.tzT = this.t; this.uyku = Math.min(100, this.uyku + 6); this.ciz(); this.de('Sen', 'Biraz ayıldım.', 3); } }
