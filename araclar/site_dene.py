@@ -14,13 +14,17 @@ try:
         # Uygulama olarak yuklenebilirlik
         u = s.evaluate("async()=>{const m=await(await fetch('uygulama.json')).json(),i=[];for(const q of m.icons)i.push((await fetch(q.src)).status);const w=await navigator.serviceWorker.ready;return [m.display,i,w.active?.scriptURL.split('/').pop(),!!document.querySelector('link[rel=manifest]'),!!window.__pwa]}"); y = s.context.new_cdp_session(s).send('Page.getInstallabilityErrors')['installabilityErrors']; print(u, y)
         if u[1] != [200] * 3 or u[2] != 'calis.js' or not u[3] or not u[4] or [q for q in y if q['errorId'] != 'in-incognito']: hata.append('PWA yuklenemiyor')
-        # Hesaba kayit: para sunucuya yazilir, bos tarayicida geri gelir
-        s.evaluate("()=>{localStorage.setItem('sehir.para','777');localStorage.setItem('sehir.hayat',JSON.stringify({en:42,gun:3}))}")
-        k = s.evaluate("""async()=>{const v={};for(const k of ['para','hayat','hosg'])v[k]=localStorage.getItem('sehir.'+k);const g=(kt,bel=__uye.bel,m=v)=>fetch('kayit.php',{method:'POST',body:new URLSearchParams({bel,kt,v:JSON.stringify({t:Date.now(),v:m})})}).then(r=>r.status);return [await g(__uye.kt),await g(__uye.kt,'yanlis',{}),await g('eskisekme',__uye.bel,{para:'1'})]}"""); hata[:] = [h for h in hata if not ('kayit.php' in h and h[:3] in ('400', '409'))]; kt1 = s.evaluate("()=>[__uye.kt,__uye.bel]")
-        c2 = b.new_context(storage_state={'cookies': s.context.cookies(), 'origins': []}); s2 = c2.new_page(); s2.set_default_timeout(300000); s2.goto(f'http://127.0.0.1:{P}/'); cik or s.goto('about:blank'); s2.wait_for_selector('#grs'); g = s2.evaluate("()=>[localStorage.getItem('sehir.para'),localStorage.getItem('sehir.hayat')]"); print(k, g)
-        s2.on('response', lambda r: None); x = s2.evaluate("""async()=>{const g=(kt,m)=>fetch('kayit.php',{method:'POST',body:new URLSearchParams({bel:__uye.bel,kt,v:JSON.stringify({t:Date.now(),v:m})})}).then(r=>r.status);const a=await g('""" + kt1[0] + """',{para:'5'}),b=await g(__uye.kt,{para:'900',isletme:JSON.stringify({bufe:{v:1}})});const h=await(await fetch('gecmis.php')).text();return [a,b,/777/.test(h),/900/.test(h),/büfe/.test(h)]}"""); print('iki cihaz', x)
-        if x != [409, 200, True, True, True]: hata.append('IKI CIHAZ kaydi bozuyor')
-        if k != [200, 400, 409] or g[0] != '777' or '42' not in (g[1] or ''): hata.append('KAYIT calismadi')
+        # Hesaba kayit: agir cizim olmadan. A yazar, B (bos tarayici) ayni kaydi bulur; B acilinca A artik yazamaz, eski kayit gecmiste durur
+        ck = s.context.cookies(); cik or s.goto('about:blank')
+        def ac(model):
+            c = b.new_context(storage_state={'cookies': ck, 'origins': []}); q = c.new_page(); q.set_default_timeout(120000); q.route('**/*.glb' if model else '**/assets/*', lambda r: r.abort()); q.goto(f'http://127.0.0.1:{P}/'); q.wait_for_function("window.__uye"); return q
+        YAZ = "([kt,bel,v])=>fetch('kayit.php',{method:'POST',body:new URLSearchParams({bel:bel||__uye.bel,kt:kt||__uye.kt,v:JSON.stringify({t:Date.now(),v})})}).then(r=>r.status)"
+        A = ac(False); kt = A.evaluate('()=>__uye.kt'); k = [A.evaluate(YAZ, a) for a in (['', '', {'para': '777', 'hayat': '{"en":42,"gun":3}'}], ['', 'yanlis', {}], ['eski', '', {'para': '1'}])]
+        B = ac(True); B.wait_for_function("localStorage.getItem('sehir.kayB')!==null"); g = B.evaluate("()=>[localStorage.getItem('sehir.para'),localStorage.getItem('sehir.hayat')]"); B.close()
+        C = ac(False); x = [A.evaluate(YAZ, [kt, '', {'para': '5'}]), C.evaluate(YAZ, ['', '', {'para': '900', 'isletme': '{"bufe":{"v":1}}'}])]; C.goto(f'http://127.0.0.1:{P}/gecmis.php'); m = C.inner_text('main'); ilk = C.inner_text('.gk span').split('\n')[-1].split(' ₺')[0].replace('.', ''); x += ['900' in m, 'büfe' in m]; print(k, g, x, ilk)
+        if k != [200, 400, 409] or g[0] != '777' or '42' not in (g[1] or '') or x != [409, 200, True, True]: hata.append('KAYIT calismadi')
+        # Gecmise donus
+        C.click('.gk button'); C.wait_for_function('window.__uye'); d2 = C.evaluate('()=>__uye.kayit.v.para'); print('geri donus', d2); str(d2) == ilk or hata.append('GECMISE donulemedi')
         if cik:
             for i, (a, c) in enumerate([(1366, 650), (1024, 768), (768, 1024), (390, 660), (740, 330)]): s.set_viewport_size({'width': a, 'height': c}); s.wait_for_timeout(1500); s.screenshot(path=f'{cik}{i}.png', timeout=120000)
         b.close()
