@@ -1,12 +1,16 @@
 // Evdeki televizyon: bes kanal, hepsi oyunun kendi cizimi. Gorunurken saniyede 12 kare yenilenir
 import * as THREE from 'three';
-const W = 640, Y = 360, AD = ['Haber', 'Maç', 'Doğa', 'Sağlıklı mutfak', 'Çizgi film'];
+const W = 640, Y = 360;
+export const AD = ['Haber', 'Maç', 'Doğa', 'Sağlıklı mutfak', 'Çizgi film'];
 export class Tv {
   constructor() { const c = document.createElement('canvas'); c.width = W; c.height = Y; this.g = c.getContext('2d'); this.d = new THREE.CanvasTexture(c); this.d.colorSpace = THREE.SRGBColorSpace; this.m = new THREE.MeshBasicMaterial({ map: this.d, color: '#050607' }); this.k = 0; this.t = 0; this.s = 0; this.acik = false; this.ciz(); }
-  get ad() { return AD[this.k]; }
-  ac(b) { this.acik = b; this.m.color.set(b ? '#e9e9e9' : '#050607'); }
+  get ad() { return this.canli || AD[this.k]; }
+  // Canli yayin acikken kendi cizimi durur, ekran siyah kalir
+  yayin(ad) { this.canli = ad; this.m.color.set(ad || !this.acik ? '#050607' : '#e9e9e9'); }
+  sec(i) { this.k = i; this.s = 1; }
+  ac(b) { this.acik = b; this.canli = ''; this.m.color.set(b ? '#e9e9e9' : '#050607'); }
   degis() { this.k = (this.k + 1) % AD.length; this.s = 1; }
-  adim(dt) { if (!this.acik) return; this.t += dt; if ((this.s += dt) > 1 / 12) { this.s = 0; this.ciz(); } }
+  adim(dt) { if (!this.acik || this.canli) return; this.t += dt; if ((this.s += dt) > 1 / 12) { this.s = 0; this.ciz(); } }
   yazi(m, x, y, b, r = '#fff', w = 600, al = 'left') { const g = this.g; g.fillStyle = r; g.font = `${w} ${b}px system-ui,"DejaVu Sans",Arial`; g.textAlign = al; g.fillText(m, x, y); }
   ciz() { const g = this.g, t = this.t; g.save(); [this.haber, this.mac, this.doga, this.mutfak, this.film][this.k].call(this, g, t); g.restore(); g.globalAlpha = .75; this.yazi(AD[this.k], W - 16, 28, 17, '#fff', 700, 'right'); g.globalAlpha = 1; this.d.needsUpdate = true; }
   haber(g, t) { const q = g.createLinearGradient(0, 0, W, Y); q.addColorStop(0, '#12305c'); q.addColorStop(1, '#0a1730'); g.fillStyle = q; g.fillRect(0, 0, W, Y); g.fillStyle = '#1f4c8a'; for (let i = 0; i < 7; i++) { const h = 60 + (i * 47) % 90; g.fillRect(320 + i * 46, 220 - h, 38, h); g.fillStyle = i % 2 ? '#1f4c8a' : '#2a5c9e'; } g.fillStyle = '#d9b08c'; g.beginPath(); g.ellipse(180, 130 + Math.sin(t * 2.2) * 1.5, 34, 42, 0, 0, 7); g.fill(); g.fillStyle = '#2a1a12'; g.beginPath(); g.ellipse(180, 104, 37, 26, 0, Math.PI, 0); g.fill(); g.fillStyle = '#7a2430'; g.beginPath(); g.moveTo(110, 262); g.quadraticCurveTo(120, 180, 180, 176); g.quadraticCurveTo(240, 180, 250, 262); g.fill(); g.fillStyle = '#5a2a20'; g.beginPath(); g.ellipse(180, 150, 9, 2 + Math.abs(Math.sin(t * 9)) * 5, 0, 0, 7); g.fill(); g.fillStyle = '#e8edf2'; g.fillRect(0, 262, W, 14); g.fillStyle = '#17365f'; g.fillRect(0, 276, W, 84); this.yazi('ÖZLÜCE HABER', 22, 306, 22, '#ffd98a', 800); const m = (this.hava?.() || 'Hava parçalı bulutlu') + '  •  Metro seferleri hizmette  •  Karya Davet’te canlı müzik bu akşam  •  Ayvalıdere’de ördek yavruları görüldü  •  '; g.font = '600 20px system-ui,Arial'; const w = g.measureText(m).width, x = -(t * 70) % w; this.yazi(m + m, x, 340, 20); }

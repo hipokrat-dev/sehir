@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { seritCiz } from './yolcizgi.js';
 import { GUN, tuval, doku, normalYap, benek, mat, sekil, rnd, Yigin } from './ortak.js';
 const dunyaUV = (g, o) => { const p = g.attributes.position, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { u[i * 2] = p.getX(i) / o; u[i * 2 + 1] = p.getZ(i) / o; } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); return g; };
 export const alan = (liste, y, m, olcek, kalin = 0) => { const s = liste.map(sekil); const g = kalin ? new THREE.ExtrudeGeometry(s, { depth: kalin, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 1 }) : new THREE.ShapeGeometry(s); g.rotateX(-Math.PI / 2); g.translate(0, y - kalin, 0); dunyaUV(g, olcek); const k = new THREE.Mesh(g, m); k.receiveShadow = true; return k; };
@@ -17,8 +18,8 @@ export function zeminKur(kok, H, gece) {
   const dalga = tuval(256, 256, g => { g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256); benek(g, 256, 256, 420, 15, .16, 21); benek(g, 256, 256, 900, 6, .12, 22); }); const mSu = new THREE.MeshPhysicalMaterial({ color: '#35574f', roughness: .16, metalness: 0, specularIntensity: .5, specularColor: '#8fa9b3', normalMap: doku(normalYap(dalga, 3), false) }); mSu.normalScale.set(.35, .35); kok.add(alan(H.su, .05, mSu, 9));
   // Serit cizgileri
   const cz = new Yigin(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mat({ color: '#e9e7df', roughness: .7, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40, transparent: true, opacity: .82, depthWrite: false }), false);
-  const kavsak = p => H.gecit.some(g => Math.hypot(g[0] - p[0], g[1] - p[1]) < 13);
-  for (const m of H.merkez) { if (!['secondary', 'tertiary'].includes(m.t)) continue; const of = m.t === 'secondary' ? [-m.en / 6, m.en / 6] : [0]; for (let i = 1; i < m.g.length; i++) { const a = m.g[i - 1], b = m.g[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, ac = Math.atan2(ux, uz); for (let s = 1.5; s < L; s += 7) for (const o of of) { const x = a[0] + ux * s - uz * o, z = a[1] + uz * s + ux * o; if (!kavsak([x, z])) cz.ekle(x, .036, z, ac, .13, 1, 3); } if (m.t === 'secondary') for (const o of [-m.en / 2 + .3, m.en / 2 - .3]) for (let s = 0; s < L; s += 2) { const x = a[0] + ux * s - uz * o, z = a[1] + uz * s + ux * o; if (!kavsak([x, z])) cz.ekle(x, .036, z, ac, .12, 1, 2); } } }
+  const kavsak = p => H.gecit.some(g => Math.hypot(g[0] - p[0], g[1] - p[1]) < 4.2);
+  seritCiz(H, cz, kavsak);
   // Yaya gecitleri: yola dik seritler
   for (const g of H.gecit) { let en = null, u = 1e9; for (const m of H.merkez) for (let i = 1; i < m.g.length; i++) { const a = m.g[i - 1], b = m.g[i], L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2, t = Math.max(0, Math.min(1, ((g[0] - a[0]) * (b[0] - a[0]) + (g[1] - a[1]) * (b[1] - a[1])) / L2)), q = Math.hypot(g[0] - a[0] - t * (b[0] - a[0]), g[1] - a[1] - t * (b[1] - a[1])); if (q < u) { u = q; en = { m, ux: (b[0] - a[0]) / Math.sqrt(L2), uz: (b[1] - a[1]) / Math.sqrt(L2) }; } } if (!en || u > 3) continue; const ac = Math.atan2(en.ux, en.uz); for (let o = -en.m.en / 2 + .5; o <= en.m.en / 2 - .3; o += 1) cz.ekle(g[0] - en.uz * o, .037, g[1] + en.ux * o, ac, .5, 1, 3.6); }
   cz.bitir(kok);
