@@ -5,7 +5,8 @@ import { rnd, GUN } from './ortak.js';
 import { HAT, OZLUCE, SON, sonraki, IST, SANAL, YANR, PY, HY, YOL, GIRIS, PM, PW, DB, disa, ice, poz, bosDunya } from './metrohat.js';
 import { istasyonYap, hatKur, vagonYap, cevreYap, ledLevha, HOLD, GECIT, BANK, VK } from './metroyapi.js';
 import { trenSes, rayTik, can, kapiKay, anons } from './metroses.js';
-const UCRET = 15, ORT = 13.9, kis = (v, a, b) => Math.max(a, Math.min(b, v)), af = a => Math.atan2(Math.sin(a), Math.cos(a)), kisa = d => d.ad.split(' / ')[0], E = (t, c, m) => { const e = document.createElement(t); if (c) e.className = c; if (m) e.textContent = m; return e; };
+export const METRO = 15;
+const UCRET = METRO, ORT = 13.9, kis = (v, a, b) => Math.max(a, Math.min(b, v)), af = a => Math.atan2(Math.sin(a), Math.cos(a)), kisa = d => d.ad.split(' / ')[0], E = (t, c, m) => { const e = document.createElement(t); if (c) e.className = c; if (m) e.textContent = m; return e; };
 const gor = o => o.G.visible;
 export class Metro {
   constructor(o) { Object.assign(this, o); this.acik = false; this.sanal = false; this.ist = OZLUCE; this.bolge = ''; this.kr = 0; this.dt = 0; this.R = rnd(404); const s = this.kok; hatKur(s, this.D); this.W = istasyonYap(s, true); this.W.G.position.set(IST.x, 0, IST.z); this.W.G.rotation.y = -IST.a; this.W.kur(OZLUCE, HAT[1], HAT[2]); this.V = istasyonYap(s, false); this.V.G.position.set(SANAL.x, 0, SANAL.z); this.V.G.visible = false; this.C = cevreYap(s); this.C.G.position.set(SANAL.x, 0, SANAL.z); this.C.G.visible = false;
