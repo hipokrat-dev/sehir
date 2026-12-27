@@ -28,7 +28,7 @@ ${kab ? `if(vHc.x>.01){vec2 q=vec2(vHy.x-vHc.y,(vHy.y-1.22)*1.6);float d=length(
 let HN = 0;
 const yaz = v => { const h = v.hs, b = (h.y - 1) * GEN * 4; V.fill(0, b, b + GEN * 4); h.d.forEach((d, i) => { V.set([d.x, d.y, d.z, d.r, d.nx, d.ny, d.nz, d.k], b + i * 8); }); V.set([h.far[0], h.far[1], h.stop[0], h.stop[1], h.cam, h.camX, 0, 0], b + 48); tex.needsUpdate = true; };
 // Carpma: X, Z dunya noktasi, nx, nz carpmanin iceri yonu, g carpma hizi (m/s), dar: direk gibi ince engel
-export function hasarEkle(v, X, Z, nx, nz, g, dar, uzak) {
+export function hasarEkle(v, X, Z, nx, nz, g, dar, uzak) { if (TIPLER[v.tip].ozel) return 0;
   if (g < 1.4) return 0; let h = v.hs; if (!h) { let y = kim.indexOf(null); if (y < 0) { let en = -1; kim.forEach((k, i) => { const u = uzak ? uzak(k) : 0; if (u > en) { en = u; y = i; } }); hasarSil(kim[y]); } kim[y] = v; h = v.hs = { y: y + 1, d: [], far: [1, 1], stop: [1, 1], cam: 0, camX: 0, top: 0, n: 0 }; }
   const S = Math.sin(v.aci), C = Math.cos(v.aci), dx = X - v.x, dz = Z - v.z, o = TIPLER[v.tip], U = o.L / 2, lx = Math.max(-o.W, Math.min(o.W, dx * C - dz * S)), lz = Math.max(-U, Math.min(U, dx * S + dz * C)), ix = nx * C - nz * S, iz = nx * S + nz * C, ly = .52 + Math.random() * .16, k = Math.min(.34, (.012 + (g - 1.2) * .0165) * (dar ? 1.45 : 1)), r = Math.min(1.05, (dar ? .34 : .5) + g * (dar ? .022 : .034)); h.n++;
   let d = h.d.find(d => Math.hypot(d.x - lx, d.z - lz) < .5); if (!d && h.d.length >= 6) d = h.d.sort((a, b) => Math.hypot(a.x - lx, a.z - lz) - Math.hypot(b.x - lx, b.z - lz))[0];

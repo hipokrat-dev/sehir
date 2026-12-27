@@ -18,4 +18,4 @@ export class Dunya {
   // a'dan b'ye gorus: ilk engele kadar oran
   isin(ax, az, bx, bz) { let en = 1; const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / HUC) + 1, s = new Set(); for (let i = 0; i <= n; i++) for (const e of this.yakin(ax + (bx - ax) * i / n, az + (bz - az) * i / n, 1)) s.add(e); const rx = bx - ax, rz = bz - az; for (const e of s) { if (e.r || e.alcak) continue; const sx = e.bx - e.ax, sz = e.bz - e.az, d = rx * sz - rz * sx; if (Math.abs(d) < 1e-9) continue; const t = ((e.ax - ax) * sz - (e.az - az) * sx) / d, u = ((e.ax - ax) * rz - (e.az - az) * rx) / d; if (t >= 0 && t < en && u >= 0 && u <= 1) en = t; } return en; }
 }
-export const arcDaire = v => { const s = Math.sin(v.aci), c = Math.cos(v.aci), k = v.L / 2 - v.W; return [-k, 0, k].map(q => ({ x: v.x + s * q, z: v.z + c * q, r: v.W, v })); };
+export const arcDaire = v => { const s = Math.sin(v.aci), c = Math.cos(v.aci), k = v.L / 2 - v.W; return (k > v.W * 1.75 ? [-k, -k / 2, 0, k / 2, k] : [-k, 0, k]).map(q => ({ x: v.x + s * q, z: v.z + c * q, r: v.W, v })); };
