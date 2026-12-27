@@ -6,22 +6,22 @@ const ALTIN = { ufuk: new THREE.Color('#ffb36b'), orta: new THREE.Color('#b9a9b4
 const yum = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, kar = (a, b, t) => a + (b - a) * t;
 // Saat 0-24: gokyuzu, gunes, sis ve isikli yuzeyler birlikte degisir
 export function gokKur(sahne, ren) {
-  const U = { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, c: { value: new THREE.Color() }, d: { value: new THREE.Color() }, g: { value: new THREE.Vector3(0, 1, 0) }, w: { value: 1 }, y: { value: 0 } };
+  const U = { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, c: { value: new THREE.Color() }, d: { value: new THREE.Color() }, g: { value: new THREE.Vector3(0, 1, 0) }, w: { value: 1 }, y: { value: 0 }, kp: { value: 0 }, sm: { value: 0 } };
   const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U,
     vertexShader: 'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 v;uniform vec3 a,b,c,d,g;uniform float w,y;
+    fragmentShader: `varying vec3 v;uniform vec3 a,b,c,d,g;uniform float w,y,kp,sm;
     float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
     void main(){vec3 r=normalize(v);float Y=r.y;float y2=dot(normalize(r.xz+1e-5),normalize(g.xz+1e-5))*.5+.5;
     vec3 u=mix(c,b,mix(.55,1.,(1.-y2)*w+(1.-w)*.0));vec3 s=mix(u,b,smoothstep(0.,.22,Y));s=mix(s,a,smoothstep(.12,.75,Y));
-    float bl=0.;vec2 q=r.xz/(Y+.18)*1.6;for(int i=0;i<4;i++){bl+=n(q*pow(2.,float(i))*vec2(1.,2.4))/pow(2.,float(i)+1.);}s=mix(s,mix(vec3(1.),c*1.1,w)*(1.-.7*y),smoothstep(.56,.86,bl)*.32*smoothstep(.03,.25,Y));
-    float sd=max(dot(r,g),0.);s+=(vec3(1.,.75,.5)*pow(sd,6.)*.18*w*(1.-y)+vec3(1.,.95,.85)*(pow(sd,900.)*6.+pow(sd,24.)*.12)*(1.-w));
-    if(y>.01&&Y>.05){vec2 t=r.xz/(Y+.4)*170.,i=floor(t);s+=y*step(.9965,h(i))*smoothstep(.45,.05,length(fract(t)-.5))*smoothstep(.05,.3,Y)*.9;}
+    float bl=0.;vec2 q=r.xz/(Y+.18)*1.6;for(int i=0;i<4;i++){bl+=n(q*pow(2.,float(i))*vec2(1.,2.4))/pow(2.,float(i)+1.);}s=mix(s,mix(vec3(1.),c*1.1,w)*(1.-.7*y),smoothstep(.56-.34*kp,.86-.3*kp,bl)*(.32+.5*kp)*smoothstep(.03,.25,Y));{float gk=dot(c,vec3(.3,.6,.1))*mix(.82,.7,w);vec3 bt=vec3(gk)*vec3(.95,.98,1.03)*(.62+.5*smoothstep(.2,.8,bl))*mix(1.,.86,smoothstep(0.,.9,Y));s=mix(s,bt,smoothstep(.35,1.,kp)*.97);s+=sm*vec3(.55,.6,.75)*smoothstep(.3,.8,bl);}
+    float sd=max(dot(r,g),0.);s+=(vec3(1.,.75,.5)*pow(sd,6.)*.18*w*(1.-y)+vec3(1.,.95,.85)*(pow(sd,900.)*6.+pow(sd,24.)*.12)*(1.-w))*(1.-smoothstep(.45,.95,kp));
+    if(y>.01&&Y>.05){vec2 t=r.xz/(Y+.4)*170.,i=floor(t);s+=(1.-kp)*y*step(.9965,h(i))*smoothstep(.45,.05,length(fract(t)-.5))*smoothstep(.05,.3,Y)*.9;}
     s=mix(d,s,smoothstep(-.04,.0,Y));gl_FragColor=vec4(s,1.);}` });
   const geo = new THREE.SphereGeometry(1, 48, 32), gok = new THREE.Mesh(geo, m), s2 = new THREE.Scene(), g2 = new THREE.Mesh(geo, m); for (const k of [gok, g2]) { k.scale.setScalar(2400); k.frustumCulled = false; k.renderOrder = -1; } s2.add(g2); sahne.add(gok);
   const pm = new THREE.PMREMGenerator(ren); let rt = null, son = null; sahne.fog = new THREE.FogExp2('#fff', .0008);
   const eks = new THREE.Matrix4(), sx = new THREE.Vector3(), sy = new THREE.Vector3(), pk = new THREE.Vector3(), SIF = new THREE.Vector3(), UST = new THREE.Vector3(0, 1, 0), gun = new THREE.DirectionalLight('#fff', 1), yon = new THREE.Vector3(); gun.castShadow = true; gun.shadow.mapSize.set(4096, 4096); gun.shadow.bias = -.0004; gun.shadow.normalBias = .075;
   Object.assign(gun.shadow.camera, { left: -75, right: 75, top: 75, bottom: -75, near: 1, far: 420 }); sahne.add(gun, gun.target);
-  const D = { gun, gok, n: 1, derin: 0, pozlama: 1,
+  const D = { ort(k, sm) { U.kp.value = k; U.sm.value = sm; if (Math.abs(k - (D.kpS ?? 0)) > .07) { D.kpS = k; son = null; } }, gun, gok, n: 1, derin: 0, pozlama: 1,
     // Yukaridan bakarken golge alani genisler
     alan(k) { const c = gun.shadow.camera, r = 75 * k; if (Math.abs(c.right - r) < 6) return; c.left = c.bottom = -r; c.right = c.top = r; c.far = 420 + 260 * (k - 1); c.updateProjectionMatrix(); this.k = k; },
     takip(p, kilit) { if (kilit) { // Golge haritasi piksel piksel kayar, kenarlar kaynamaz

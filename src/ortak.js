@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import './ortam.js';
 export const rnd = t => { let a = t >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; };
 export const tuval = (w, h, ciz) => { const c = document.createElement('canvas'); c.width = w; c.height = h; ciz(c.getContext('2d', { willReadFrequently: true }), w, h); return c; };
 export const doku = (c, renk = true, tek = [1, 1]) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...tek); t.anisotropy = 8; if (renk) t.colorSpace = THREE.SRGBColorSpace; return t; };
