@@ -7,7 +7,7 @@ const sokakAnahtar = ad => sade(ad).split(' ').filter(k => !EKLER.has(k));
 export class Arama {
   constructor(H, ek = []) { this.H = H; this.l = H.dukkan.map(d => { const [x, z] = d.kapi ? [d.kapi[0] + d.yon[0] * 1.1, d.kapi[1] + d.yon[1] * 1.1] : d.p, tur = TUR[d.tur] || ''; return { ad: d.kisaAd || d.ad, alt: [tur, d.adres].filter(Boolean).join(' · '), x, z, d, tur, k: sade([d.ad, d.kisaAd, tur, d.adres].join(' ')).split(' '), a: sade(d.kisaAd || d.ad) }; });
     for (const b of H.bina) if (b.ad && !this.l.some(o => sade(o.ad) === sade(b.ad))) { const c = b.g.reduce((s, p) => [s[0] + p[0] / b.g.length, s[1] + p[1] / b.g.length], [0, 0]); this.l.push({ ad: b.ad, alt: 'Bina', x: c[0], z: c[1], tur: '', k: sade(b.ad).split(' '), a: sade(b.ad) }); }
-    for (const [ad, x, z] of ek) this.l.push({ ad, alt: 'Gezi noktası', x, z, tur: '', k: sade(ad).split(' '), a: sade(ad) });
+    for (const [ad, x, z, giris] of ek) this.l.push({ ad, alt: giris ? 'Aracınla içeri girersin' : 'Gezi noktası', x, z, giris, tur: '', k: sade(ad).split(' '), a: sade(ad) });
     const s = new Map(); for (const m of H.merkez) if (m.ad && !/Kavşağı/.test(m.ad)) (s.get(m.ad) || s.set(m.ad, []).get(m.ad)).push(m); this.s = [...s].map(([ad, m]) => ({ ad, m, a: sokakAnahtar(ad) })).filter(s => s.a.length);
     // Adresi bilinen dukkanlar kapi numaralari icin dayanak
     for (const o of this.s) { o.no = []; for (const d of this.l) if (d.d?.adres) { const t = sade(d.d.adres.replace(/\/.*/, '')).split(' '); if (!o.a.every(k => t.includes(k))) continue; const n = /(\d+)/.exec(t.filter(k => !o.a.includes(k) && !EKLER.has(k)).at(-1) || ''); if (n) o.no.push([+n[1], d.x, d.z]); } o.no.sort((a, b) => a[0] - b[0]); } }
