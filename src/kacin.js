@@ -1,0 +1,10 @@
+// Yayalarin engelden dolanmasi: gidecegi yonu yoklar, kapaliysa en az sapan acik yonu secer ve sectigi tarafta kalir
+import { arcDaire } from './dunya.js';
+const ACI = [0, .3, -.3, .6, -.6, .95, -.95, 1.35, -1.35, 1.8, -1.8, 2.4, -2.4], MES = [.3, .6, .95, 1.4, 1.9], KIN = Math.hypot;
+export const mesafe = (l, x, z) => { let m = 9; for (const e of l) { let d; if (e.r) d = KIN(x - e.x, z - e.z) - e.r; else { const ux = e.bx - e.ax, uz = e.bz - e.az, k = Math.max(0, Math.min(1, ((x - e.ax) * ux + (z - e.az) * uz) / (ux * ux + uz * uz || 1))); d = KIN(x - e.ax - ux * k, z - e.az - uz * k); } if (d < m) m = d; } return m; };
+const arac = (l, p, a, dahil) => { for (const v of a || []) if ((v.durum !== 'trafik' || v.hiz < .5 || dahil) && Math.abs(v.x - p.x) < 5 && Math.abs(v.z - p.z) < 5 && !(v.y > 1.2)) l.push(...arcDaire(v)); return l; };
+// p: kisi (x, z, kc_: hafiza). [hx, hz] hedefe yonelen birim yon verir; u: hedefe uzaklik
+export function kacin(D, p, dt, hx, hz, araclar, r = .27, yol) {
+  const h = p.kc_ ||= { t: Math.random() * .12, s: 0, a: 0, ss: 0 }, dx = hx - p.x, dz = hz - p.z, u = KIN(dx, dz) || 1e-6; h.t -= dt; h.ss -= dt; if (h.ss <= 0) h.s = 0;
+  if (h.t <= 0) { h.t = .1; const l = arac([...D.yakin(p.x, p.z, 2.3)], p, araclar); if (!l.length) h.h = 0; else { const a0 = Math.atan2(dx, dz), m0 = mesafe(l, p.x, p.z); let en = 0, eu = 1e9; for (const a of ACI) { const S = Math.sin(a0 + a), C = Math.cos(a0 + a); let ac = 2.2; for (const m of MES) { if (!a && m > u - .3) break; const q = mesafe(l, p.x + S * m, p.z + C * m); if (q < r && !(m < .5 && q > m0 + .02)) { ac = m; break; } } let b = Math.abs(a) * .9 + (ac < 2 ? (2.2 - ac) * 2.6 : 0) + (h.s && a && Math.sign(a) !== h.s ? 1.4 : 0); if (yol && D.tip(p.x + S * .8, p.z + C * .8) === 'yol') b += 1.6; if (b < eu) { eu = b; en = a; } if (!a && ac > 2) break; } h.h = en; if (en) { h.s = Math.sign(en); h.ss = 1.6; } } }
+  h.a += ((h.h || 0) - h.a) * Math.min(1, dt * 7); const A = Math.atan2(dx, dz) + h.a; return [Math.sin(A), Math.cos(A)]; }
