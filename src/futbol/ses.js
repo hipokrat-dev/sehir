@@ -3,7 +3,7 @@
 let A = null, G, acik = true, grup = 'diger'; const GR = {}, AY = { genel: .5, doga: .35, trafik: .5, motor: .5, mac: .6, radyo: .5, canli: .55 }; let kulak = false;
 const egri = x => x <= .001 ? 0 : (x / .6) ** 1.6, ana = () => acik && AY.genel > .001 ? .3 * (AY.genel / .6) ** 1.6 * (kulak ? .45 : 1) : 0, uygula = () => { if (!A) return; const t = A.currentTime; G.gain.setTargetAtTime(ana(), t, .03); for (const k in GR) GR[k].gain.setTargetAtTime(k in AY ? egri(AY[k]) : 1, t, .03); };
 // Kulaklik takiliyken disaridaki sesler kisilir; radyonun duzeyi 0-1
-export const kulakta = b => { kulak = b; uygula(); }, radyoDuzey = () => acik ? Math.min(1, 1.6 * (AY.genel * AY.radyo) ** 1.2) : 0;
+export const kulakta = b => { kulak = b; uygula(); }, radyoDuzey = () => acik ? Math.min(1, 2.6 * (AY.genel * AY.radyo) ** 1.2) : 0;
 export const sesAc = a => { acik = a; uygula(); }, sesAyar = o => { Object.assign(AY, o); uygula(); }, sesDuzey = k => k === 'ana' ? ana() : egri(AY[k]);
 const ac = () => { if (!A) { try { A = new (window.AudioContext || window.webkitAudioContext)(); G = A.createGain(); G.gain.value = ana(); G.connect(A.destination); for (const k of ['doga', 'trafik', 'motor', 'mac', 'canli', 'diger']) { const g = GR[k] = A.createGain(); g.gain.value = k in AY ? egri(AY[k]) : 1; g.connect(G); } } catch { return null; } } if (A.state === 'suspended') A.resume(); return A; }, cik = () => GR[grup];
 const zarf = (g, t, v, s) => { g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + s); };
