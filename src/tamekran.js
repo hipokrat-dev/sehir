@@ -11,7 +11,7 @@ export const tam = {
   var: !!ist && (d.fullscreenEnabled ?? d.webkitFullscreenEnabled ?? true),
   acik: () => !!(d.fullscreenElement || d.webkitFullscreenElement),
   async ac() { if (!this.var) return this.anlat(); if (this.acik()) return; try { await ist.call(kok, { navigationUI: 'hide' }); yon(); if (!dok) navigator.keyboard?.lock?.(['Escape'])?.catch(() => {}); } catch { /* tarayici izin vermedi */ } },
-  kapat() { if (this.acik()) cik.call(d); },
+  kapat() { if (this.acik()) { this.kendi = performance.now(); cik.call(d); } },
   cevir() { if (this.acik()) this.kapat(); else if (this.var) this.ac(); else if (!dolu()) this.anlat(); },
   gerek() { return !dolu(); },
   yatay(v) { yatay = !!v; yon(); },
