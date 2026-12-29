@@ -1,6 +1,6 @@
 // Oyun hafizasi: tarayicida saklanir, girisli oyuncuda hesaba da yazilir; boylece baska cihazda kaldigi yerden surer.
 // Ayni anda tek acik oyun yazar: baska cihazda ya da sekmede acilinca bu sayfa yazmayi birakir, eski durumla yenisini ezmez
-const KEY = ['para', 'isler', 'cezaB', 'hayat', 'hosg', 'ev', 'fidan', 'isletme', 'son', 'saat2', 'garaj', 'tvK', 'tvE', 'fiE', 'mulk', 'canT', 'canY', 'kredi'], on = k => 'sehir.' + k;
+const KEY = ['para', 'isler', 'cezaB', 'hayat', 'hosg', 'ev', 'fidan', 'isletme', 'son', 'saat2', 'garaj', 'tvK', 'tvE', 'fiE', 'mulk', 'canT', 'canY', 'kredi', 'kovR'], on = k => 'sehir.' + k;
 const al = k => { try { return localStorage.getItem(on(k)); } catch { return null; } }, yaz = (k, v) => { try { v == null ? localStorage.removeItem(on(k)) : localStorage.setItem(on(k), v); } catch { /* saklama kapali olabilir */ } };
 const u = window.__uye, hesap = u && !u.misafir && u.kimlik; let kirli = false, durdu = false, son = 0;
 // kayB: cihazdaki durumun dayandigi sunucu sirasi; kayK: hesaba henuz ulasmamis degisiklik var. Cihazdaki, yalniz sunucuda daha yenisi yoksa gecerlidir
