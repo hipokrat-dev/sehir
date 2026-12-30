@@ -45,6 +45,8 @@ function girisYap(array $u): void { session_regenerate_id(true); $_SESSION = ['i
 function sure(int $s): string { return $s < 60 ? ($s ? '1 dk altı' : '0') : ($s < 3600 ? intdiv($s, 60) . ' dk' : intdiv($s, 3600) . ' sa ' . intdiv($s % 3600, 60) . ' dk'); }
 function tarih(?int $t): string { return $t ? date('d.m.Y H:i', $t) : 'Hiç'; }
 const UYG = '<link rel="manifest" href="uygulama.json"><link rel="apple-touch-icon" href="simge-180.png"><script src="kur.js?1"></script>';
+// Yayindaki oyun surumu (dosya adindaki imza). Yayin bitmeden bildirilmez: dosya en az 90 saniyelik olmali
+function oyunSurum(): string { $f = dirname(__DIR__) . '/oyun/index.html'; clearstatcache(); if (!is_file($f) || filemtime($f) > time() - 90) return ''; return preg_match('~assets/index-([\w-]+)\.js~', (string)file_get_contents($f), $m) ? $m[1] : ''; }
 function oyunSayfa(string $h, string $v): string { return str_replace(['</head>', '<link rel="icon" href="data:,">', '</body>'], [UYG . '</head>', '<link rel="icon" href="simge-192.png">', '<script>window.__uye=' . $v . '</script><script src="uye.js?5" defer></script></body>'], $h); }
 function sayfa(string $baslik, string $ic, bool $genis = false): void {
     header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store'); header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'self'; form-action 'self'; base-uri 'self'");
