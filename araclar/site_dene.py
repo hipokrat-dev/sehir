@@ -23,11 +23,11 @@ try:
         B = ac(True); B.wait_for_function("localStorage.getItem('sehir.kayB')!==null"); g = B.evaluate("()=>[localStorage.getItem('sehir.para'),localStorage.getItem('sehir.hayat')]"); B.close()
         C = ac(False); x = [A.evaluate(YAZ, [kt, '', {'para': '5'}]), C.evaluate(YAZ, ['', '', {'para': '900', 'isletme': '{"bufe":{"v":1}}'}])]; C.goto(f'http://127.0.0.1:{P}/gecmis.php'); m = C.inner_text('main'); ilk = C.inner_text('.gk span').split('\n')[-1].split(' ₺')[0].replace('.', ''); x += ['900' in m, 'büfe' in m]; print(k, g, x, ilk)
         if k != [200, 400, 409] or g[0] != '777' or '42' not in (g[1] or '') or x != [409, 200, True, True]: hata.append('KAYIT calismadi')
+        # Gecmise donus
+        C.click('.gk button'); C.wait_for_function('window.__uye'); d2 = C.evaluate('()=>__uye.kayit.v.para'); print('geri donus', d2); str(d2) == ilk or hata.append('GECMISE donulemedi')
         # Hatirlatma: hazir not yalniz adi tutan kisiye gider, tamam deyince bir daha gelmez
         open(d + '/veri/hatirlat.json', 'w').write('[{"kim":"Deneme","kimden":"K","metin":"not <b>1</b>"},{"kim":"baskasi","metin":"olmaz"}]')
         ht = C.evaluate("async()=>{const g=(is,id)=>fetch('mac.php',{method:'POST',body:new URLSearchParams({bel:__uye.bel,is,id:id||0})}).then(r=>r.json()),a=(await g('bak')).hat;await g('hatTamam',a.id);await g('hatTamam',a.id+1);return [a.metin,(await g('bak')).hat]}"); print('hatirlatma', ht); ht == ['not <b>1</b>', None] or hata.append('HATIRLATMA calismadi')
-        # Gecmise donus
-        C.click('.gk button'); C.wait_for_function('window.__uye'); d2 = C.evaluate('()=>__uye.kayit.v.para'); print('geri donus', d2); str(d2) == ilk or hata.append('GECMISE donulemedi')
         if cik:
             for i, (a, c) in enumerate([(1366, 650), (1024, 768), (768, 1024), (390, 660), (740, 330)]): s.set_viewport_size({'width': a, 'height': c}); s.wait_for_timeout(1500); s.screenshot(path=f'{cik}{i}.png', timeout=120000)
         b.close()
