@@ -36,5 +36,5 @@ export class Baslangic {
     if (s && !s.ev) { const q = this.uygun(s.x, s.z) || [s.x, s.z]; yer(q[0], q[1], Math.atan2(s.x - q[0], s.z - q[1])); this.gt = 50; return 'yer'; }
     if (s?.ev || !s && k?.ev) { yer(this.ev.x + this.ev.yon[0] * 1.2, this.ev.z + this.ev.yon[1] * 1.2); setTimeout(() => mek.gir(mek.evK), 350); return 'ev'; }
     { const r = k?.g && this.gl.l.find(q => q.id === k.g); if (r) { Object.assign(oy, { x: r.v.x, z: r.v.z, aci: r.v.aci, hiz: 0 }); oy.bin({ tur: 'araba', v: r.v }); return 'arac'; } }
-    if (k) { const q = D.tip(k.x, k.z) === 'yol' || D.yakin(k.x, k.z, .2).size ? this.uygun(k.x, k.z) || [k.x, k.z] : [k.x, k.z]; yer(q[0], q[1], k.a); } return 'son'; }
+    if (k) { const q = D.tip(k.x, k.z) === 'yol' && !this.ayni ? this.uygun(k.x, k.z) || [k.x, k.z] : [k.x, k.z]; yer(q[0], q[1], k.a); } return 'son'; }
 }
