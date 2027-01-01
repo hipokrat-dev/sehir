@@ -21,7 +21,10 @@ export class Yigin {
 }
 export const sekil = q => { const s = new THREE.Shape(q[0].map(a => new THREE.Vector2(a[0], -a[1]))); for (const d of q.slice(1)) s.holes.push(new THREE.Path(d.map(a => new THREE.Vector2(a[0], -a[1])))); return s; };
 // Duz yazi tabela: gercek logo ya da ozel yazi tipi kullanilmaz
-export const yazi = (metin, { renk = '#fff', zemin = null, w = 1024, h = 160, font = '700 104px "DejaVu Sans", Arial, sans-serif' } = {}) => doku(tuval(w, h, g => { if (zemin) { g.fillStyle = zemin; g.fillRect(0, 0, w, h); } g.fillStyle = renk; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; const o = Math.min(1, w * .92 / g.measureText(metin).width); g.translate(w / 2, h / 2); g.scale(o, o); g.fillText(metin, 0, 6); }));
+// Yazi dokulari yuzlerce: telefonda yari boy cizilir ve ekran kartina gidince islemci tarafindaki resim birakilir (Safari'nin tuval siniri)
+const AZ = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? .5 : 1;
+export const birak = t => { t.onUpdate = () => { t.onUpdate = null; const c = t.image; setTimeout(() => { c.width = c.height = 1; }, 0); }; return t; };
+export const yazi = (metin, { renk = '#fff', zemin = null, w = 1024, h = 160, font = '700 104px "DejaVu Sans", Arial, sans-serif' } = {}) => birak(doku(tuval(Math.round(w * AZ), Math.round(h * AZ), g => { g.scale(AZ, AZ); if (zemin) { g.fillStyle = zemin; g.fillRect(0, 0, w, h); } g.fillStyle = renk; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; const o = Math.min(1, w * .92 / g.measureText(metin).width); g.translate(w / 2, h / 2); g.scale(o, o); g.fillText(metin, 0, 6); })));
 
 // Akan gun: gece icin kurulan malzemelerin gunduzdeki parlaklik carpani
 export const GUN = { n: 1, l: [], f: [] };
