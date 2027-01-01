@@ -51,5 +51,5 @@ export function kuleKur(kok, gece, agac) {
   [yig, cy, iy, ky, sy, sg, bor].forEach(y => y.bitir(G));
   const D3 = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(G.matrixWorld);
   engel.push([14.1, 8.9, .8]); const dun = engel.map(e => e.length === 3 ? [D3(e[0], 0, e[1]).x, D3(e[0], 0, e[1]).z, e[2]] : [D3(e[0], 0, e[1]).x, D3(e[0], 0, e[1]).z, D3(e[2], 0, e[3]).x, D3(e[2], 0, e[3]).z]);
-  return { G, engel: dun, isik: [[...D3(4, 3.1, 4.6), '#ffcb8e', 26], [...D3(10, 3.1, 4.6), '#ffcb8e', 26], [...D3(6.5, 3.2, -3), '#ffd29a', 40], [...D3(20.5, 3.0, 4), '#ffb468', 80], [...D3(17, 2.9, 5.7), '#ffb468', 34], [...D3(20.5, 3.1, -3.5), '#ffc27c', 40]] };
+  return { G, golgelik: [16.7, 20.2, 23.7].flatMap(x => [2, 5.7].map(z => D3(x, 3, z))), engel: dun, isik: [[...D3(4, 3.1, 4.6), '#ffcb8e', 26], [...D3(10, 3.1, 4.6), '#ffcb8e', 26], [...D3(6.5, 3.2, -3), '#ffd29a', 40], [...D3(20.5, 3.0, 4), '#ffb468', 80], [...D3(17, 2.9, 5.7), '#ffb468', 34], [...D3(20.5, 3.1, -3.5), '#ffc27c', 40]] };
 }

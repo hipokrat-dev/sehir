@@ -28,7 +28,10 @@ export function zeminKur(kok, H, gece) {
 // Kabartmali yurume seridi ve kirmizi parke yol
 export const cep = (kok, m, g) => kok.add(alan([[g]], .212, m.mA, 7));
 export const cimSerit = (kok, m, g) => kok.add(alan([[g]], .235, m.mC, 3, .235));
+export const IZ = []; // gorme engelli seritleri: direk konmaz
+export const izde = (x, z, r) => IZ.some(h => h.some((b, i) => { if (!i) return false; const a = h[i - 1], ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))); return Math.hypot(a[0] + ux * t - x, a[1] + uz * t - z) < r; }));
 export function yuruyusYolu(kok, hat, en, m) {
+  IZ.push(hat);
   const D = (g, w, y) => { const a = [], b = []; g.forEach((p, i) => { const q = g[Math.max(0, i - 1)], r = g[Math.min(g.length - 1, i + 1)], l = Math.hypot(r[0] - q[0], r[1] - q[1]), nx = -(r[1] - q[1]) / l, nz = (r[0] - q[0]) / l; a.push([p[0] + nx * w / 2, p[1] + nz * w / 2]); b.unshift([p[0] - nx * w / 2, p[1] - nz * w / 2]); }); return [[...a, ...b]]; };
   kok.add(alan([D(hat, en)], .205, m.mKir, 2.6));
   const h = tuval(256, 256, g => { g.fillStyle = '#404040'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#eee'; for (let i = 0; i < 4; i++) g.fillRect(i * 64 + 14, 8, 34, 240); });

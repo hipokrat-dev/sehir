@@ -1,4 +1,5 @@
 // Gece aydinlatmasi: sokak ve yaya yolu lambalari, zemine isik haritasi, far huzmeleri
+import { izde } from './zemin.js';
 import * as THREE from 'three';
 import { GUN, gunlu, mat, tuval, Yigin, SN } from './ortak.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -25,7 +26,7 @@ export function lambalariDik(kok, H, D, agac, hazir) {
   const yol = [], yaya = [];
   const yuru = (g, ara, bas, f) => { let s = bas; for (let i = 1; i < g.length; i++) { const a = g[i - 1], b = g[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .01) continue; const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L; for (; s < L; s += ara) f(a[0] + ux * s, a[1] + uz * s, ux, uz); s -= L; } };
   for (const [tip, ara, r, bosluk] of [['tertiary', 27, 17, .9], ['tertiary_link', 27, 17, .9], ['residential', 27, 18, .8], ['service', 30, 20, .7]]) for (const m of H.merkez) { if (m.t !== tip) continue; let y = 1; yuru(m.g, ara, 8, (x, z, ux, uz) => { for (const q of [y, -y]) for (const e of [0, .6, 1.3]) { const o = m.en / 2 + bosluk + e, px = x - uz * o * q, pz = z + ux * o * q; if (uygun(px, pz, r)) { yol.push([px, pz, Math.atan2(-ux * q, -uz * q), tip === 'tertiary']); koy(px, pz); if (tip === 'tertiary') y = -y; return; } } }); }
-  for (const h of H.hat) { if (h.gecit) continue; yuru(h.g, 12, 5, (x, z, ux, uz) => { for (const q of [1, -1]) for (const o of [1.35, 1.9, 2.5, 3.2]) { const px = x - uz * o * q, pz = z + ux * o * q; if (uygun(px, pz, 16)) { yaya.push([px, pz]); koy(px, pz); return; } } }); }
+  for (const h of H.hat) { if (h.gecit) continue; yuru(h.g, 12, 5, (x, z, ux, uz) => { for (const q of [1, -1]) for (const o of [1.35, 1.9, 2.5, 3.2]) { const px = x - uz * o * q, pz = z + ux * o * q; if (!izde(px, pz, .95) && uygun(px, pz, 16)) { yaya.push([px, pz]); koy(px, pz); return; } } }); }
   // Direkler: yol lambasi yola dogru uzanan kollu, yaya lambasi kisa ve ustu kubbeli
   const mD = mat({ color: '#9ea3a8', roughness: .45, metalness: .6 }), mK = mat({ color: '#2c3335', roughness: .5, metalness: .5 }), amp = gunlu(new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd9a8').multiplyScalar(7) }), .1);
   const sil = (r0, r1, h, x, y, z, rz = 0) => new THREE.CylinderGeometry(r0, r1, h, 8).rotateX(rz).translate(x, y, z).toNonIndexed(), kutu = (a, b, c, x, y, z) => new THREE.BoxGeometry(a, b, c).translate(x, y, z).toNonIndexed(), bir = l => mergeGeometries(l.map(g => { g.deleteAttribute('uv'); return g; }));
